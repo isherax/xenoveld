@@ -1,27 +1,30 @@
-# Browser Game
+# Creature Draft Strategy Game
 
-This repository holds the initial architecture for a browser game. The stack is provisional until the game design and first playable loop are available. There is no runnable game yet.
+A single-player sci-fi strategy game about drafting alien creatures, developing a roster, and taking it through planetary gauntlets. Battles are short tests of roster-building decisions. This repository records the starting architecture; there is no runnable game yet.
 
-## Proposed architecture
+## Platform and stack
 
-Start with **Vite and TypeScript** in one package. The browser can run the first prototype without an account, backend, or deployment service. Keep the game rules independent of the browser so they can be tested directly and so changing the renderer doesn't mean rewriting gameplay.
+Build a **browser game with Vite, React, and TypeScript** in one package. Draft comparisons, lineup selection, and battle reports are the main interactions, so use the DOM for responsive, keyboard-accessible screens. Start without a game engine: the initial battle system needs neither physics nor a continuous render loop. If battles later need a spatial view, add a renderer for that screen while keeping the rest of the UI intact.
 
-| Layer | Responsibility |
-| --- | --- |
-| Game rules | Own game state and apply player actions or simulation steps. Keep DOM, rendering, storage, and network calls out of this layer. |
-| Browser client | Translate input into game actions, render state, and handle presentation concerns such as menus and audio. |
+V1 is single-player and local-first. No backend, accounts, or cloud saves are needed for the first playable.
 
-Pick the renderer when the first scene is clear: use the DOM for a game built around controls, text, or cards; consider Phaser if the core loop needs a 2D world with sprites, a camera, or collision. Revisit the client architecture if the design calls for 3D.
+## Code boundaries
 
-## Decisions to make from the design
+- **`src/game/` — rules and simulation.** Pure TypeScript for drafting, lineup validation, battle resolution, and campaign progression. Inputs are explicit: state, content, and a random seed where needed. Rules don't read the DOM, wall clock, or storage. Test them without mounting React.
+- **`src/content/` — authored definitions.** Plain typed data for species, planets, and encounters. Use stable IDs to link them. Species define shared traits and abilities; individual recruits reference a species and carry their own stats, potential, and experience. Planets define the gauntlet order; encounters define the opposition and any special conditions.
+- **`src/ui/` — player screens.** React renders the draft, roster, lineup, and battle report. It sends actions to the rules layer and displays the results. Animation controls playback speed, not combat outcomes.
+- **`src/persistence/` — save and load.** Start with one versioned campaign snapshot in `localStorage`. Persist the current draft offer as well as the roster and gauntlet progress so refreshing won't reroll candidates. Save a resolved battle and its applied rewards together, so reloading the results screen neither loses nor grants rewards again. Handle unreadable or unavailable saves without silently overwriting them. Saves stay in one browser profile and can be lost when site data is cleared.
 
-- **Core loop and timing:** What does the player do repeatedly, and what ends a run? A turn-based game can advance on actions; a real-time simulation may need to update at a fixed step independently of drawing.
-- **Multiplayer:** If the game requires shared state, decide who owns it before building the loop. Competitive real-time play generally calls for a server-authoritative simulation; a local-only game doesn't need a server.
-- **Progress:** Define what should survive a reload and whether players need it across devices before choosing a storage model.
-- **Inputs and display:** Identify the target devices and whether touch, keyboard, mouse, or gamepad is needed for the first playable.
+## Battle prototype
 
-## First implementation
+Start with a seeded, round-based auto-battler. The simulator returns an outcome and structured events for the UI to summarize or play back: who acted, what happened, and which matchup or ability influenced it. Keep outcome and playback separate so players can skip the animation without changing the result. If playtests call for tactical choices, add explicit decision points between rounds without changing the draft or roster model.
 
-Once the design is available, pick one loop with a clear starting state, a meaningful player decision, visible feedback, and a way to finish and restart. Scaffold Vite and TypeScript, build that loop with placeholder visuals, and test the rules separately from the browser. Defer accounts, save syncing, and networking unless the loop itself requires them.
+## First playable
 
-There is nothing to install or run locally until the playable scaffold is added.
+Prototype one planet with two distinct encounters: **draft one of three → set the lineup → battle and see why it went that way → gain experience → play the next encounter → earn another draft**. Give the first offer a real trade-off: immediate strength, higher long-term potential, or a role the roster lacks. Validate that a reload preserves the offer and progress, and that replaying a fixed seed gives the same battle result.
+
+Expand to more planets once players can explain why they drafted a creature and how that choice affected an encounter. Keep exact combat formulas, progression curves, defeat consequences, and roster limits open until the loop has been playtested.
+
+## Running locally
+
+There is nothing to install or run until the playable scaffold is added.
