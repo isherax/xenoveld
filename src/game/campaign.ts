@@ -9,11 +9,33 @@ const creatureSchema = z.object({
   variation: z.int().min(-1).max(1),
 })
 
+export const openingOrders = {
+  balanced: { name: 'Balanced', description: 'Fight at normal strength.', damage: 0 },
+  press: { name: 'Press', description: 'Deal and take 2 more damage per hit.', damage: 2 },
+  brace: { name: 'Brace', description: 'Deal and take up to 2 less damage per hit.', damage: -2 },
+} as const
+
+type OpeningOrder = keyof typeof openingOrders
+const orderSchema = z.enum(['balanced', 'press', 'brace'] as const satisfies readonly OpeningOrder[])
+const health = z.int().nonnegative()
+const replaySchema = z.object({
+  order: orderSchema,
+  combatants: z.tuple([creatureSchema, creatureSchema, creatureSchema, creatureSchema]),
+  healthByRound: z.array(z.tuple([health, health, health, health])),
+})
+
 const reportSchema = z.object({
   won: z.boolean(),
   xp: z.number().int().nonnegative(),
   rounds: z.array(z.array(z.string()).min(1)).min(1).max(12),
   survivors: z.int().min(0).max(2),
+  // Original text-only reports have no reliable historical HP to reconstruct.
+  replay: replaySchema.optional(),
+}).refine(({ rounds, replay }) => {
+  if (!replay) return true
+  const maximums = replay.combatants.map(maxHealth)
+  return replay.healthByRound.length === rounds.length &&
+    replay.healthByRound.every((frame) => frame.every((hp, index) => hp <= maximums[index]))
 })
 
 const campaignSchema = z.object({
@@ -39,13 +61,13 @@ const campaignSchema = z.object({
 
 export type Creature = z.infer<typeof creatureSchema>
 export type Campaign = z.infer<typeof campaignSchema>
-type BattleReport = z.infer<typeof reportSchema>
+export type BattleReport = z.infer<typeof reportSchema>
 type Lineup = Campaign['lineup']
 
-type Action =
+export type Action =
   | { type: 'draft'; id: string }
   | { type: 'lineup'; lineup: Lineup }
-  | { type: 'battle' }
+  | { type: 'battle'; order?: OpeningOrder }
   | { type: 'continue' }
 
 export function decodeCampaign(input: unknown): Campaign | null {
@@ -74,6 +96,10 @@ export function attributes(creature: Creature): Record<Stat, number> {
   ])) as Record<Stat, number>
 }
 
+export function maxHealth(creature: Creature) {
+  return 21 + attributes(creature).Guard * 2
+}
+
 function makeOffer(seed: number, cycle: number): [Creature, Creature, Creature] {
   const roll = random(seed + Math.imul(cycle, 9137))
   const recruit = (species: SpeciesId): Creature => ({
@@ -94,51 +120,66 @@ export function createCampaign(seed: number): Campaign {
   }
 }
 
-function combatant(creature: Creature, team: 'crew' | 'wild') {
-  const profile = species[creature.species]
-  const power = attributes(creature)
-  const hp = 21 + power.Guard * 2
-  return { team, name: profile.name, role: profile.role, power, hp, maxHp: hp }
+export function deploymentFor(campaign: Campaign): [Creature, Creature, Creature, Creature] {
+  const getCrew = (id: string) => campaign.roster.find((creature) => creature.id === id)!
+  const opponents = planet.encounters[campaign.encounter].opponents
+  const getOpponent = (slot: 0 | 1): Creature => ({
+    id: `opp-${slot}`, species: opponents[slot], xp: Math.min(7, campaign.cycle - 1) * 40, variation: 0,
+  })
+  return [getCrew(campaign.lineup[0]), getCrew(campaign.lineup[1]), getOpponent(0), getOpponent(1)]
 }
 
-export function resolveBattle(campaign: Campaign): BattleReport {
+function combatant(creature: Creature, side: 'Crew' | 'Wild', slot: number, teammates: Creature[]) {
+  const profile = species[creature.species]
+  const hp = maxHealth(creature)
+  const duplicate = teammates.filter(({ species }) => species === creature.species).length > 1
+  const label = `${side} ${profile.name}${duplicate ? ` (${slot === 0 ? 'front' : 'rear'})` : ''}`
+  return { side, label, role: profile.role, power: attributes(creature), hp, maxHp: hp }
+}
+
+export function resolveBattle(campaign: Campaign, order: OpeningOrder = 'balanced'): BattleReport {
   const roll = random(campaign.seed + Math.imul(campaign.cycle, 131071) + campaign.encounter * 1693 + Math.imul(campaign.attempt, 401))
-  const crew = campaign.lineup.map((id) => combatant(campaign.roster.find((creature) => creature.id === id)!, 'crew'))
-  const wild = planet.encounters[campaign.encounter].opponents.map((species, index) => combatant({
-    id: `opp-${index}`, species, xp: Math.min(7, campaign.cycle - 1) * 40, variation: 0,
-  }, 'wild'))
+  const combatants = deploymentFor(campaign)
+  const makeTeam = (members: Creature[], side: 'Crew' | 'Wild') =>
+    members.map((member, slot) => combatant(member, side, slot, members))
+  const crew = makeTeam(combatants.slice(0, 2), 'Crew')
+  const wild = makeTeam(combatants.slice(2), 'Wild')
   const rounds: string[][] = []
+  const healthByRound: NonNullable<BattleReport['replay']>['healthByRound'] = []
   for (let round = 0; round < 12 && crew.some(({ hp }) => hp > 0) && wild.some(({ hp }) => hp > 0); round += 1) {
     const events: string[] = []
-    const order = [...crew, ...wild].map((unit) => ({ unit, initiative: unit.power.Tempo + roll() * 2 }))
+    const opening = round < 2 ? openingOrders[order].damage : 0
+    const initiativeOrder = [...crew, ...wild].map((unit) => ({ unit, initiative: unit.power.Tempo + roll() * 2 }))
       .sort((a, b) => b.initiative - a.initiative)
-    for (const { unit } of order) {
+    for (const { unit } of initiativeOrder) {
       if (unit.hp <= 0) continue
-      const target = (unit.team === 'crew' ? wild : crew).find(({ hp }) => hp > 0)
+      const target = (unit.side === 'Crew' ? wild : crew).find(({ hp }) => hp > 0)
       if (!target) break
       const piercing = unit.role === 'Striker'
       const armored = target.role === 'Bulwark'
       const mitigation = Math.floor(target.power.Guard / (piercing ? 5 : 2)) + (armored && !piercing ? 2 : 0)
-      const damage = Math.max(2, 4 + unit.power.Force + Math.floor(roll() * 3) - mitigation)
-      target.hp = Math.max(0, target.hp - damage)
+      const baseDamage = Math.max(2, 4 + unit.power.Force + Math.floor(roll() * 3) - mitigation)
+      const damage = Math.min(target.hp, Math.max(1, baseDamage + opening))
+      target.hp -= damage
       const notes = piercing ? ' — Phase strike pierces guard' : armored ? ' — Basalt hide absorbs damage' : ''
-      const side = unit.team === 'crew' ? 'Crew' : 'Wild'
-      events.push(`${side} ${unit.name} hits ${target.name} for ${damage}${notes}${target.hp === 0 ? ' · down' : ''}.`)
+      const modifier = opening ? ` · ${openingOrders[order].name} ${opening > 0 ? '+' : '−'}${Math.abs(opening)}` : ''
+      events.push(`${unit.label} hits ${target.label} for ${damage}${notes}${modifier}${target.hp === 0 ? ' · down' : ''}.`)
       if (unit.role === 'Support') {
-        const ally = (unit.team === 'crew' ? crew : wild).find((mate) => mate !== unit && mate.hp > 0 && mate.hp < mate.maxHp)
+        const ally = (unit.side === 'Crew' ? crew : wild).find((mate) => mate !== unit && mate.hp > 0 && mate.hp < mate.maxHp)
         if (ally) {
           const healing = Math.min(ally.maxHp - ally.hp, 4 + Math.floor(unit.power.Guard / 4))
           ally.hp += healing
-          events.push(`${side} ${unit.name} restores ${healing} to ${ally.name} with Mending spores.`)
+          events.push(`${unit.label} restores ${healing} HP to ${ally.label} with Mending spores.`)
         }
       }
     }
     rounds.push(events)
+    healthByRound.push([crew[0].hp, crew[1].hp, wild[0].hp, wild[1].hp])
   }
   const survivors = crew.filter(({ hp }) => hp > 0).length
   const totalHp = (units: typeof crew) => units.reduce((sum, { hp }) => sum + hp, 0)
   const won = survivors > 0 && totalHp(crew) > totalHp(wild)
-  return { won, xp: won ? 40 : 20, rounds, survivors }
+  return { won, xp: won ? 40 : 20, rounds, survivors, replay: { order, combatants, healthByRound } }
 }
 
 export function advance(campaign: Campaign, action: Action): Campaign {
@@ -159,7 +200,7 @@ export function advance(campaign: Campaign, action: Action): Campaign {
     }
     case 'battle': {
       if (flow.phase !== 'lineup') return campaign
-      const report = resolveBattle(campaign)
+      const report = resolveBattle(campaign, action.order)
       const roster = campaign.roster.map((creature) => campaign.lineup.includes(creature.id)
         ? { ...creature, xp: creature.xp + report.xp } : creature)
       return { ...campaign, roster, flow: { phase: 'report', report } }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { advance, attributes, createCampaign, decodeCampaign, level, resolveBattle } from './campaign'
+import { advance, attributes, createCampaign, decodeCampaign, deploymentFor, level, maxHealth, resolveBattle } from './campaign'
 import type { Campaign } from './campaign'
 
 const restored = (campaign: Campaign) => decodeCampaign(JSON.parse(JSON.stringify(campaign)))
@@ -27,6 +27,42 @@ describe('expedition campaign', () => {
     const swapped = advance(campaign, { type: 'lineup', lineup: [campaign.lineup[1], campaign.lineup[0]] })
     expect(resolveBattle(swapped)).not.toEqual(first)
     expect(advance(campaign, { type: 'lineup', lineup: [campaign.lineup[0], campaign.lineup[0]] })).toBe(campaign)
+  })
+
+  it('scouts the same creatures and levels that appear in the replay', () => {
+    const campaign: Campaign = { ...draft(), encounter: 1, cycle: 3 }
+    const deployment = deploymentFor(campaign)
+    expect(deployment.map(({ species }) => species)).toEqual(['emberhorn', 'needlewing', 'duskcap', 'emberhorn'])
+    expect(deployment.slice(2).map(level)).toEqual([3, 3])
+    const report = resolveBattle(campaign)
+    const replay = report.replay!
+    expect(replay.combatants).toEqual(deployment)
+    expect(replay.healthByRound).toHaveLength(report.rounds.length)
+    expect(replay.healthByRound[0].some((hp, index) => hp < maxHealth(deployment[index]))).toBe(true)
+    expect(replay.healthByRound.at(-1)!.slice(0, 2).filter((hp) => hp > 0)).toHaveLength(report.survivors)
+  })
+
+  it('changes opening damage with the chosen order and stops the modifier after round two', () => {
+    const campaign = draft()
+    const pressed = resolveBattle(campaign, 'press')
+    const braced = resolveBattle(campaign, 'brace')
+    expect(pressed.rounds[0].join(' ')).toContain('Press +2')
+    expect(braced.rounds[0].join(' ')).toContain('Brace −2')
+    expect(pressed.rounds.slice(2).flat().join(' ')).not.toContain('Press +2')
+    expect(pressed.replay!.healthByRound[0]).not.toEqual(braced.replay!.healthByRound[0])
+    const result = advance(campaign, { type: 'battle', order: 'press' })
+    expect(restored(result)?.flow).toMatchObject({ phase: 'report', report: { replay: { order: 'press' } } })
+  })
+
+  it('keeps original text reports usable without inventing retrospective health', () => {
+    const campaign = draft()
+    const newReport = resolveBattle(campaign)
+    const legacy = { ...campaign, flow: { phase: 'report', report: { ...newReport, replay: undefined } } }
+    const loaded = decodeCampaign(JSON.parse(JSON.stringify(legacy)))!
+    expect(loaded.flow).toMatchObject({ phase: 'report', report: { rounds: newReport.rounds } })
+    expect(advance(loaded, { type: 'continue' }).flow.phase).toBe('lineup')
+    const invalid = { ...legacy, flow: { phase: 'report', report: { ...newReport, replay: { ...newReport.replay, healthByRound: [[999, 0, 0, 0]] } } } }
+    expect(decodeCampaign(invalid)).toBeNull()
   })
 
   it('saves XP with the outcome and cannot grant it twice after reload', () => {

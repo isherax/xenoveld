@@ -69,12 +69,14 @@ button, select { cursor: pointer; }
 .candidate:hover { border-color: var(--tone); }
 .candidate.selected { border-color: var(--acid); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acid) 27%, transparent); }
 .candidate:has(input:focus-visible) { outline: 2px solid var(--acid); outline-offset: 3px; }
-.candidate-portrait {
-  position: relative; display: grid; place-items: center; overflow: hidden; min-height: 159px; height: clamp(159px, 13.2vw, 190px); isolation: isolate;
+.specimen-portrait {
+  position: relative; display: grid; place-items: center; overflow: hidden; isolation: isolate;
+  color: var(--tone);
   border-bottom: 1px solid var(--edge); background-color: var(--tint);
   background-image: radial-gradient(ellipse at 50% 62%, transparent 25%, #121510bf 95%), repeating-linear-gradient(90deg, #ffffff08 0 1px, transparent 1px 24px), repeating-linear-gradient(#ffffff08 0 1px, transparent 1px 24px);
 }
-.candidate-portrait::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .20; background: repeating-linear-gradient(0deg, #05070438 0 1px, transparent 1px 4px); }
+.specimen-portrait::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .20; background: repeating-linear-gradient(0deg, #05070438 0 1px, transparent 1px 4px); }
+.candidate .specimen-portrait { min-height: 159px; height: clamp(159px, 13.2vw, 190px); }
 .portrait-caption, .portrait-coordinate { position: absolute; z-index: 1; font: 9px var(--mono); letter-spacing: .07em; }
 .portrait-caption { inset: 11px 11px auto; display: flex; justify-content: space-between; align-items: center; }
 .portrait-caption > span:first-child { padding: 3px 5px; background: #10130fa3; }
@@ -107,20 +109,17 @@ button, select { cursor: pointer; }
 .footer { display: flex; justify-content: space-between; gap: 10px; padding-block: 16px; color: var(--muted); font: 10px var(--mono); letter-spacing: .065em; }
 .footer span { display: flex; align-items: center; gap: 6px; }
 .footer svg { color: #949f73; flex: none; }
-.split-panel, .route-list { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; align-items: start; }
+.route-list { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; align-items: start; }
 .panel { border: 1px solid var(--edge); background: #191b15; min-width: 0; }
-.lineup-panel, .encounter-panel, .battle-log { padding: 16px; }
-.lineup-panel { display: grid; gap: 17px; }
-.lineup-slot label { color: var(--low); margin-bottom: 6px; }
-.lineup-slot select { width: 100%; border: 1px solid #555b46; background: #25291c; padding: 9px; color: var(--ink); font-size: 13px; }
+.encounter-panel, .battle-log { padding: 16px; }
 .encounter-panel h3 { font-size: 35px; line-height: 1; margin: 5px 0 7px; }
 .encounter-panel p { color: var(--low); font-size: 13px; }
-.opponent-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.opponent-list span, .unit-tag { padding: 3px 6px; border: 1px solid var(--edge); color: var(--low); font: 10px var(--mono); }
+.unit-tag { padding: 3px 6px; border: 1px solid var(--edge); color: var(--low); font: 10px var(--mono); }
 .encounter-panel > .unit-tag { display: inline-block; margin-top: 10px; }
 .unit-row { display: flex; align-items: center; gap: 8px 12px; padding: 9px 10px; }
 .unit-row + .unit-row { border-top: 1px solid var(--edge); }
-.unit-symbol { display: grid; place-items: center; width: 36px; height: 36px; background: var(--tint); color: var(--tone); flex: none; }
+.unit-row .specimen-portrait { width: 57px; height: 36px; border: 0; flex: none; }
+.unit-row .specimen-art { transform: none; }
 .unit-name { display: grid; margin-right: auto; }
 .unit-name > span { font-size: 11px; color: var(--low); }
 .unit-stats { display: flex; gap: 8px; color: var(--tone); font: 11px var(--mono); }
@@ -156,8 +155,8 @@ button, select { cursor: pointer; }
   .operations-board { padding: 12px; }
   .draft-grid { grid-template-columns: 1fr; }
   .candidate { display: grid; grid-template-columns: minmax(95px, 38%) 1fr; }
-  .candidate-portrait { height: 100%; min-height: 135px; border: 0; border-right: 1px solid var(--edge); }
-  .specimen-art { width: 122%; max-width: none; }
+  .candidate .specimen-portrait { height: 100%; min-height: 135px; border: 0; border-right: 1px solid var(--edge); }
+  .candidate .specimen-art { width: 100%; }
   .role { padding-inline: 3px; font-size: 9px; }
   .lineage { margin-bottom: 7px; }
   .stat-list { margin-bottom: 7px; }
@@ -167,7 +166,7 @@ button, select { cursor: pointer; }
   .selection-mark svg { width: 11px; }
   .candidate-description { min-height: 0; }
   .section-badge { display: none; }
-  .split-panel, .route-list { grid-template-columns: 1fr; }
+  .route-list { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 415px) {
@@ -180,6 +179,12 @@ button, select { cursor: pointer; }
   .unit-row { gap: 6px; }
   .unit-stats { gap: 3px; }
   .unit-tag { font-size: 8px; }
+}
+
+@media (max-width: 360px) {
+  .candidate { grid-template-columns: 1fr; }
+  .candidate .specimen-portrait { height: 139px; border-right: 0; border-bottom: 1px solid var(--edge); }
+  .candidate .specimen-art { width: min(100%, 256px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

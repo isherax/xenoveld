@@ -1,0 +1,93 @@
+.briefing { display: flex; align-items: center; gap: 14px; padding: 10px 12px; background: #191b15; border: 1px solid var(--edge); margin-bottom: 12px; }
+.briefing-number { display: flex; align-items: center; gap: 5px; white-space: nowrap; padding: 8px; background: #282d1e; color: var(--acid); font: 10px var(--mono); }
+.briefing h3 { font: 700 25px/1 var(--display); }
+.briefing p { color: var(--low); font-size: 12px; margin-top: 3px; }
+.briefing .unit-tag { margin-left: auto; white-space: nowrap; }
+.formation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.formation-team { min-width: 0; border-top: 2px solid var(--team); --team: var(--acid); --team-bg: #22271a; }
+.formation-wild { --team: #eab49b; --team-bg: #2e231d; }
+.formation-team > h3 { padding: 7px 10px; color: var(--team); background: var(--team-bg); }
+.formation-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding-top: 7px; }
+.combatant-card { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--edge); background: #191b15; }
+.combatant-card:has(.slot-control:hover) { border-color: var(--tone); }
+.combatant-card.active-slot { border-color: var(--acid); }
+.combatant-card .slot-control { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; background: transparent; border: 0; border-radius: 0; }
+.combatant-card .slot-control:hover { background: transparent; }
+.combatant-card .specimen-portrait { height: clamp(86px, 10.5vw, 138px); }
+.combatant-card .specimen-art { width: min(100%, 253px); }
+.formation-tag { position: absolute; z-index: 1; inset: 5px 5px auto; display: flex; align-items: center; justify-content: space-between; gap: 3px; color: var(--team); font: 9px var(--mono); text-transform: uppercase; }
+.formation-tag > span, .formation-tag svg { background: #171913ed; padding: 2px 4px; }
+.formation-tag > span { border-left: 2px solid var(--team); }
+.formation .formation-tag svg { box-sizing: content-box; color: var(--acid); width: 12px; height: 12px; }
+.combatant-details { display: flex; flex: 1; flex-direction: column; padding: 6px 8px 8px; }
+.combatant-name { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; column-gap: 4px; }
+.combatant-name strong { color: var(--ink); font: 700 clamp(20px, 2.3vw, 29px)/1 var(--display); overflow-wrap: anywhere; }
+.combatant-name > span { color: var(--low); font: 10px var(--mono); }
+.combatant-role { display: grid; gap: 2px; color: var(--tone); font-size: 11px; line-height: 15px; margin-top: 4px; }
+.combatant-role > span:first-child { display: flex; align-items: center; gap: 4px; }
+.combatant-role > span + span { color: var(--low); }
+.combatant-role svg { flex: none; }
+.combatant-stats, .combatant-stats div { display: flex; align-items: center; gap: 4px; }
+.combatant-stats { gap: 9px; margin-top: 6px; color: var(--low); font: 10px var(--mono); }
+.combatant-health { margin-top: auto; padding-top: 6px; }
+.combatant-health div { display: flex; justify-content: space-between; gap: 4px; flex-wrap: wrap; color: var(--low); font: 10px var(--mono); }
+.combatant-health progress { display: block; width: 100%; height: 5px; margin-top: 4px; border: 0; appearance: none; accent-color: var(--team); background: #34372d; }
+.combatant-health progress::-webkit-progress-bar { background: #34372d; }
+.combatant-health progress::-webkit-progress-value { background: var(--team); transition: width 180ms ease-out; }
+.combatant-health progress::-moz-progress-bar { background: var(--team); }
+.downed .specimen-art { filter: grayscale(.85); opacity: .46; }
+.hp-change { display: block; min-height: 14px; margin-top: 3px; color: var(--acid); font: 10px/14px var(--mono); text-align: right; }
+.hp-change[data-kind=damage] { color: #ffb59d; }
+.crew-selection, .opening-orders, .replay-telemetry { margin-top: 12px; padding: 11px; }
+.selection-heading { display: flex; justify-content: space-between; align-items: center; gap: 5px; flex-wrap: wrap; }
+.selection-heading .eyebrow { color: var(--acid); }
+.selection-heading > span { color: var(--low); font: 10px var(--mono); }
+.crew-selection p, .replay-intro { color: var(--low); margin-top: 5px; font-size: 12px; }
+.crew-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 6px; margin-top: 8px; }
+.crew-choices .crew-choice { display: flex; justify-content: start; width: 100%; height: auto; min-height: 47px; padding: 0 5px 0 0; text-align: left; white-space: normal; border: 1px solid var(--edge); border-radius: 0; }
+.crew-choices .crew-choice:hover { border-color: var(--tone); }
+.crew-choices .crew-choice[aria-pressed=true] { border-color: var(--acid); }
+.crew-choice .specimen-portrait { width: 55px; height: 46px; flex: none; border: 0; }
+.crew-choice .specimen-art { width: 100%; transform: none; }
+.crew-choice-label { min-width: 0; display: grid; }
+.crew-choice-label strong { font-size: 12px; overflow-wrap: anywhere; }
+.crew-choice-label > span { color: var(--low); font-size: 10px; }
+.order-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
+.order-option { display: flex; align-items: start; gap: 6px; padding: 6px; min-height: 42px; border: 1px solid var(--edge); cursor: pointer; }
+.order-option:hover, .order-option:has(input:checked) { border-color: #839455; }
+.order-option input { margin-top: 2px; accent-color: var(--acid); }
+.order-option > span { display: grid; }
+.order-option strong { font-size: 12px; }
+.order-option span span { color: var(--low); font-size: 11px; }
+.round-events { margin-block: 8px; }
+.round-events li { border-left: 2px solid #aa755e; padding: 3px 6px; color: var(--low); font-size: 12px; }
+.round-events li[data-side=crew] { border-color: #869451; color: var(--ink); }
+.replay-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.replay-controls button { min-height: 36px; }
+.battle-outcome { margin-top: 12px; }
+.battle-outcome .section-title { margin-bottom: 10px; }
+.battle-outcome .report-roster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.battle-outcome .report-roster .unit-row + .unit-row { border-top: 0; border-left: 1px solid var(--edge); }
+
+@media (max-width: 690px) {
+  .formation { grid-template-columns: 1fr; }
+  .combatant-card .specimen-portrait { height: clamp(88px, 22vw, 132px); }
+  .combatant-card .specimen-art { width: min(100%, 220px); }
+  .briefing .unit-tag { display: none; }
+}
+
+@media (max-width: 470px) {
+  .order-options { grid-template-columns: 1fr; }
+  .order-option { align-items: center; min-height: 44px; }
+  .order-option input { margin-top: 0; }
+  .crew-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .crew-choice .specimen-portrait { width: 43px; }
+  .battle-outcome .report-roster { grid-template-columns: 1fr; }
+  .battle-outcome .report-roster .unit-row + .unit-row { border-left: 0; border-top: 1px solid var(--edge); }
+}
+
+@media (max-width: 360px) {
+  .combatant-name { display: grid; }
+  .crew-choices { grid-template-columns: 1fr; }
+  .crew-choice .specimen-portrait { width: 64px; }
+}

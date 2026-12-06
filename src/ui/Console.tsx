@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import {
   ArrowDown, ArrowLeft, ArrowRight, AudioLines, Check, ChevronRight, CircleDot,
-  Crosshair, Flag, FlaskConical, Orbit, Radar, Shield, Sparkles, Swords, Users, Zap,
+  Crosshair, Flag, FlaskConical, Orbit, Radar, Shield, Swords, Users, Zap,
 } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { planet, species, stats } from '../content/vespera'
 import { advance, attributes, level } from '../game/campaign'
 import type { Campaign, Creature } from '../game/campaign'
 import { loadSave, writeSave } from '../persistence/save'
-import { SpecimenArt } from './SpecimenArt'
+import { BattlePlayback, DeploymentBoard } from './Battlefield'
+import { SpecimenPortrait } from './SpecimenArt'
+import { roleIcons } from './specimenRoles'
 
-const roleIcons = { Bulwark: Shield, Striker: Zap, Support: Sparkles }
 const sections = [
   { id: 'command', label: 'Command', icon: AudioLines },
   { id: 'roster', label: 'Roster', icon: Users },
@@ -56,11 +57,10 @@ function Candidate({ creature, index, checked, onSelect }: {
   return (
     <label className={`candidate tone-${profile.tone}${checked ? ' selected' : ''}`}>
       <input className="sr-only" type="radio" name="candidate" checked={checked} onChange={onSelect} aria-label={`${profile.name}, ${profile.role}`} />
-      <div className="candidate-portrait">
-        <div className="portrait-caption"><span>SPECIMEN / 0{index + 1}</span><span className="selection-mark">{checked && <Check size={13} strokeWidth={2.8} />}</span></div>
-        <SpecimenArt art={profile.art} />
-        <div className="portrait-coordinate" aria-hidden="true">⌖ &nbsp; VPS–0{index + 1}</div>
-      </div>
+      <SpecimenPortrait id={creature.species}>
+        <span className="portrait-caption"><span>SPECIMEN / 0{index + 1}</span><span className="selection-mark">{checked && <Check size={13} strokeWidth={2.8} />}</span></span>
+        <span className="portrait-coordinate" aria-hidden="true">⌖ &nbsp; VPS–0{index + 1}</span>
+      </SpecimenPortrait>
       <div className="candidate-info">
         <div className="candidate-name"><h3>{profile.name}</h3><span className="role"><Role size={12} />{profile.role}</span></div>
         <p className="lineage">{profile.lineage}</p>
@@ -103,10 +103,9 @@ function Draft({ offer, picked, onSelect, onRecruit }: {
 
 function UnitRow({ creature, tag }: { creature: Creature; tag?: string }) {
   const profile = species[creature.species]
-  const Role = roleIcons[profile.role]
   const power = attributes(creature)
   return <div className={`unit-row tone-${profile.tone}`}>
-    <span className="unit-symbol"><Role size={20} /></span>
+    <SpecimenPortrait id={creature.species}/>
     <div className="unit-name"><strong>{profile.name}</strong><span>{profile.role} · Lv. {level(creature)} · {creature.xp} XP</span></div>
     <div className="unit-stats" aria-label={`${power.Force} force, ${power.Guard} guard, ${power.Tempo} tempo`}><span><Swords size={13}/> {power.Force}</span><span><Shield size={13}/> {power.Guard}</span><span><Zap size={13}/> {power.Tempo}</span></div>
     {tag && <span className="unit-tag">{tag}</span>}
@@ -114,45 +113,27 @@ function UnitRow({ creature, tag }: { creature: Creature; tag?: string }) {
 }
 
 function Lineup({ campaign, onAction }: { campaign: Campaign; onAction: (action: Parameters<typeof advance>[1]) => void }) {
-  const encounter = planet.encounters[campaign.encounter]
   return <>
-    <SectionTitle kicker="02 / DEPLOYMENT" title="Set your lineup" description="The front slot takes the first hits. Put your hardiest creature there." indicator="2 SLOTS FILLED" />
-    <div className="split-panel">
-      <div className="panel lineup-panel">
-        {campaign.lineup.map((id, position) => <div className="lineup-slot" key={position}>
-          <label htmlFor={`slot-${position}`} className="eyebrow">{position === 0 ? '01 / FRONT LINE' : '02 / REAR LINE'}</label>
-          <select id={`slot-${position}`} value={id} onChange={(event) => {
-            const lineup: Campaign['lineup'] = [...campaign.lineup]
-            const other = position === 0 ? 1 : 0
-            if (lineup[other] === event.target.value) lineup[other] = id
-            lineup[position] = event.target.value
-            onAction({ type: 'lineup', lineup })
-          }}>
-            {campaign.roster.map((creature, index) => <option key={creature.id} value={creature.id}>#{index + 1} {species[creature.species].name} · Lv. {level(creature)} · {species[creature.species].role}</option>)}
-          </select>
-        </div>)}
-      </div>
-      <div className="panel encounter-panel">
-        <span className="eyebrow"><Crosshair size={15}/> Encounter 0{campaign.encounter + 1} / 02</span>
-        <h3>{encounter.name}</h3>
-        <p>{encounter.description}</p>
-        <div className="opponent-list">{encounter.opponents.map((id) => <span key={id}>{species[id].name}</span>)}</div>
-      </div>
-    </div>
-    <div className="action-strip">
-      <div className="action-note"><span className="action-icon"><Swords size={18}/></span><div><strong>{campaign.attempt ? 'Rematch available' : 'Lineup ready to deploy'}</strong><p>Your crew acts automatically; the report explains each round.</p></div></div>
-      <Button className="command-button" onClick={() => onAction({ type: 'battle' })}>Run battle<ArrowRight size={17}/></Button>
-    </div>
+    <SectionTitle kicker="02 / DEPLOYMENT" title="Set your lineup" description="Scout both opponents. Each side’s front creature takes the first hits." indicator="2 SLOTS FILLED" />
+    <DeploymentBoard campaign={campaign} onAction={onAction}/>
   </>
 }
 
-function Report({ campaign, onContinue }: { campaign: Campaign; onContinue: () => void }) {
+function Report({ campaign, round, onRound, onContinue }: {
+  campaign: Campaign; round: number; onRound: (round: number) => void; onContinue: () => void
+}) {
   if (campaign.flow.phase !== 'report') return null
-  const { won, rounds, survivors, xp } = campaign.flow.report
+  const report = campaign.flow.report
+  const { won, rounds, survivors, xp, replay } = report
   const last = campaign.encounter === 1
+  const outcome = <SectionTitle kicker="03 / FIELD REPORT" title={won ? (last ? 'Gauntlet cleared' : 'Encounter won') : 'Crew repelled'} description={won ? `${planet.encounters[campaign.encounter].name} is secure.` : 'Field experience is banked. Adjust the lineup and try again.'} indicator={won ? 'VICTORY' : 'RETRY AVAILABLE'} />
+  const complete = !replay || round === rounds.length
   return <>
-    <SectionTitle kicker="03 / FIELD REPORT" title={won ? (last ? 'Gauntlet cleared' : 'Encounter won') : 'Crew repelled'} description={won ? `${planet.encounters[campaign.encounter].name} is secure.` : 'Field experience is banked. Adjust the lineup and try again.'} indicator={won ? 'VICTORY' : 'RETRY AVAILABLE'} />
-    <div className="split-panel">
+    {replay ? <>
+      <SectionTitle kicker="03 / BATTLE PLAYBACK" title={planet.encounters[campaign.encounter].name} description="Advance round by round to see hits, healing, and who’s still standing." />
+      <BattlePlayback report={{ ...report, replay }} round={round} onRound={onRound}/>
+    </> : <>
+      {outcome}
       <div className="panel battle-log">
         <div className="eyebrow"><AudioLines size={15}/> Combat telemetry <span>{rounds.length} ROUNDS</span></div>
         {rounds.map((events, index) => <details key={index} open={index === 0}>
@@ -160,17 +141,20 @@ function Report({ campaign, onContinue }: { campaign: Campaign; onContinue: () =
           <ul>{events.map((event, eventIndex) => <li key={eventIndex} className={event.startsWith('Crew') ? 'crew-event' : undefined}>{event}</li>)}</ul>
         </details>)}
       </div>
+    </>}
+    {complete && <div className="battle-outcome">
+      {replay && outcome}
       <div className="panel encounter-panel">
         <span className="eyebrow"><Flag size={15}/> Field rewards</span>
         <h3>+{xp} XP</h3>
         <p>Per deployed creature. {survivors} of 2 standing at the end of battle; all recruits recover before their next deployment.</p>
         <div className="report-roster">{campaign.lineup.map((id) => <UnitRow key={id} creature={campaign.roster.find((creature) => creature.id === id)!} />)}</div>
       </div>
-    </div>
-    <div className="action-strip">
-      <div className="action-note"><span className="action-icon"><Flag size={18}/></span><div><strong>{won && last ? 'Recruitment unlocked' : 'Experience recorded'}</strong><p>{won && last ? 'A fresh draft is ready. Your roster carries into the next run.' : 'XP and campaign progress are updated together.'}</p></div></div>
-      <Button className="command-button" onClick={onContinue}>{won ? (last ? 'Open next draft' : 'Next encounter') : 'Adjust lineup'}<ArrowRight size={17}/></Button>
-    </div>
+      <div className="action-strip">
+        <div className="action-note"><span className="action-icon"><Flag size={18}/></span><div><strong>{won && last ? 'Recruitment unlocked' : 'Experience recorded'}</strong><p>{won && last ? 'A fresh draft is ready. Your roster carries into the next run.' : 'XP and campaign progress are updated together.'}</p></div></div>
+        <Button className="command-button" onClick={onContinue}>{won ? (last ? 'Open next draft' : 'Next encounter') : 'Adjust lineup'}<ArrowRight size={17}/></Button>
+      </div>
+    </div>}
   </>
 }
 
@@ -196,11 +180,13 @@ export default function Console() {
   const [{ campaign, save }, setSession] = useState(loadSave)
   const [section, setSection] = useState<Section>('command')
   const [picked, setPicked] = useState<string | null>(null)
+  const [round, setRound] = useState(() => campaign.flow.phase === 'report' ? campaign.flow.report.rounds.length : 0)
   const boardId = 'operations-board'
   function apply(action: Parameters<typeof advance>[1]) {
     const updated = advance(campaign, action)
     if (updated === campaign) return
     setSession({ campaign: updated, save: save === 'invalid' ? save : writeSave(updated) })
+    if (action.type === 'battle') setRound(0)
     if (action.type !== 'lineup') document.getElementById(boardId)?.focus()
   }
   const flow = campaign.flow
@@ -225,7 +211,7 @@ export default function Console() {
         {section === 'command' && (flow.phase === 'draft'
           ? <Draft offer={flow.offer} picked={picked} onSelect={setPicked} onRecruit={(id) => apply({ type: 'draft', id })} />
           : flow.phase === 'lineup' ? <Lineup campaign={campaign} onAction={apply} />
-          : <Report campaign={campaign} onContinue={() => apply({ type: 'continue' })} />)}
+          : <Report campaign={campaign} round={round} onRound={setRound} onContinue={() => apply({ type: 'continue' })} />)}
         {section === 'roster' && <Roster campaign={campaign} />}
         {section === 'route' && <Route campaign={campaign} />}
         {section !== 'command' && <Button variant="ghost" className="return-button" onClick={() => setSection('command')}><ArrowLeft size={15}/> Back to command</Button>}

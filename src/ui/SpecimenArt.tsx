@@ -1,6 +1,6 @@
 import { useId } from 'react'
-
-type Art = 'horn' | 'wing' | 'bloom'
+import { species } from '../content/vespera'
+import type { SpeciesId } from '../content/vespera'
 
 function Emberhorn() {
   return <>
@@ -42,13 +42,53 @@ function Sporeveil() {
   </>
 }
 
-const illustrations = { horn: Emberhorn, wing: Riftwing, bloom: Sporeveil }
+function Cinderjaw() {
+  return <>
+    <path fill="#392a22" d="m44 125 15-26 24-19 25-18 40-6 34 8 21 18 37 10 18 17-11 20-44 3-10 15-24 1-9-13-48 1-11 12-24-1-8-10-19 1Z"/>
+    <path fill="#875237" d="m55 111 27-27 21-4 12-15 33-5 24 6 16 17-10 17-31 10-18 16-38-1-14 3-23 1Zm122 17 26-15 5 13-16 17-18 1Zm-99-1 27-4 2 10-14 10-16-2Z"/>
+    <path fill="#b17649" d="m80 94 12-16 27-18 28-4 24 10-9 13-25 3-18 15-27 8Zm77-9 18-13 16 4 22 17-18 8-20 1Z"/>
+    <path fill="#ce915c" d="m104 76 20-13 24-4 10 5-24 5-17 10Zm79 2 13 3 12 9-14-3-15 3Z"/>
+    <path fill="#a46342" d="m199 96 24-5 18 6 15 13-11 16-40 1-12-10Z"/>
+    <path fill="#5b3528" d="m191 113 31 5 30-7-8 12-22 5-24-4Z"/>
+    <path fill="#f3bd76" d="m224 102 9-1 5 4-11 2Zm16 16 7-3-4 7Zm-18 3 6-1-3 6Z"/>
+    <path fill="none" stroke="#573727" strokeWidth="2" d="m89 94 19 9 23-5 14-14m-79 32 18-6 14 8m68-12 11 8 14-3"/>
+  </>
+}
 
-export function SpecimenArt({ art }: { art: Art }) {
+function Needlewing() {
+  return <>
+    <path fill="#234941" d="m147 85-24-19-60-20-42-20 26 28 62 32 28 12-31 5-54 18-24 14 54-5 58-19 14-9 20 9 46 12 51 9-31-19-54-16-18-1 27-12 50-32 31-23-44 15-54 26-19 16Z"/>
+    <path fill="#4a8f79" d="m136 87-22-17-46-17-31-17 20 17 46 25 27 12Zm33 1 32-19 42-20 17-11-18 17-46 29-20 9Zm-32 16-28 4-58 20 39-5 33-10Zm36 0 46 13 37 10-19-12-47-13Z"/>
+    <path fill="#8bc2a0" d="m41 39 61 29 26 16-43-19Zm214 3-44 27-24 13 23-18ZM54 128l67-19-31 11Zm132-21 59 16-30-13Z"/>
+    <path fill="#2c5c50" d="m144 89 6-14 8-7 11 9 1 13-7 14-7 43-6 10-3-18 2-36Z"/>
+    <path fill="#9ac8a7" d="m149 88 4-11 7-4 7 11-6 12-10 1Zm4 15 7-2-5 40-4 9Z"/>
+    <path fill="#d0edbd" d="m153 80 4-2 2 6-5 3Zm9 4 3-4 1 7-4 2Z"/>
+    <path fill="none" stroke="#84bd9e" strokeWidth="1.5" strokeLinecap="round" d="m151 80-9-13-8-8m28 17 11-13 9-4m-70 51 16-3m56-33 10-5"/>
+  </>
+}
+
+function Duskcap() {
+  return <>
+    <path fill="none" stroke="#544264" strokeWidth="8" strokeLinecap="round" d="M109 88q10 29-9 40l-27 10m64-53q-5 30 8 44l-9 15m30-74q-5 46 22 58l27 9m-19-39q-2 19 24 23l24 9m-124-27-33 11-22-5"/>
+    <path fill="none" stroke="#8c729e" strokeWidth="2" strokeLinecap="round" d="M108 88q10 29-9 38l-27 10m64-50q-5 28 8 42l-9 14m30-72q-5 45 21 56l28 9m-20-38q-2 19 24 23l25 9"/>
+    <path fill="#4c3a5e" d="M69 94q15-24 39-26 22 1 30 25-19 12-40 8Zm46-20q14-34 46-38 32 3 45 37-19 14-44 13-25 2-47-12Zm54 20q10-21 29-22 25-1 36 21-15 14-31 11-19 3-34-10Z"/>
+    <path fill="#92669f" d="M69 92q15-24 37-25 25 1 32 25-25-3-39 1-16 3-30-1Zm46-20q13-34 45-37 33 2 46 35-22-4-43 3-20 5-48-1Zm54 21q9-22 29-22 25 0 36 21-15-3-33 2-17 4-32-1Z"/>
+    <path fill="#bf90bd" d="M132 56q16-14 29-14 17 0 29 14-15-7-28-6-14-1-30 6ZM82 83q13-12 28-12 11 3 17 12-25-11-45 0Zm97 1q8-10 21-10 13 0 23 10-21-9-44 0Z"/>
+    <path fill="#e2bad4" d="m152 54 6-3 7 2-4 4Zm21 10 6-3 6 1-2 3Zm-73 16 5-3 6 2-4 3Zm96 5 5-3 6 2-4 3Zm-55-6 5 2-2 3Zm16 1 5-1-1 4Z"/>
+    <g fill="#c69ac5"><circle cx="87" cy="67" r="1.8"/><circle cx="203" cy="53" r="1.8"/><circle cx="224" cy="70" r="1.4"/><circle cx="153" cy="29" r="1.6"/></g>
+  </>
+}
+
+const illustrations = {
+  emberhorn: Emberhorn, riftwing: Riftwing, sporeveil: Sporeveil,
+  cinderjaw: Cinderjaw, needlewing: Needlewing, duskcap: Duskcap,
+} satisfies Record<SpeciesId, () => React.JSX.Element>
+
+export function SpecimenArt({ id }: { id: SpeciesId }) {
   const maskId = useId()
-  const Illustration = illustrations[art]
+  const Illustration = illustrations[id]
   return (
-    <svg viewBox="0 0 300 160" aria-hidden="true" className="specimen-art">
+    <svg viewBox="0 0 300 160" aria-hidden="true" className="specimen-art size-auto">
       <defs>
         <radialGradient id={maskId}>
           <stop offset="0" stopColor="white"/>
@@ -65,4 +105,11 @@ export function SpecimenArt({ art }: { art: Art }) {
       <Illustration/>
     </svg>
   )
+}
+
+export function SpecimenPortrait({ id, children }: { id: SpeciesId; children?: React.ReactNode }) {
+  return <span className={`specimen-portrait tone-${species[id].tone}`}>
+    <SpecimenArt id={id} />
+    {children}
+  </span>
 }
