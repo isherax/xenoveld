@@ -1,30 +1,32 @@
 # Xenoveld
 
-A single-player sci-fi strategy game about drafting alien creatures, developing a roster, and taking it through planetary gauntlets. Battles are short tests of roster-building decisions. This repository records the starting architecture; there is no runnable game yet.
+Xenoveld is a single-player sci-fi strategy game about drafting alien creatures and developing a crew. The proof of concept covers one planet, Vespera, and a repeatable two-encounter gauntlet.
 
-## Platform and stack
+## Run locally
 
-Build a **browser game with Vite, React, and TypeScript** in one package. Draft comparisons, lineup selection, and battle reports are the main interactions, so use the DOM for responsive, keyboard-accessible screens. Start without a game engine: the initial battle system needs neither physics nor a continuous render loop. If battles later need a spatial view, add a renderer for that screen while keeping the rest of the UI intact.
+Use Node.js 22.12 or newer.
 
-V1 is single-player and local-first. No backend, accounts, or cloud saves are needed for the first playable.
+```sh
+npm ci
+npm run dev
+```
 
-## Code boundaries
+Open the address printed by Vite. Use `npm test` for the campaign tests, `npm run lint` for linting, and `npm run build` for a production bundle in `dist/`.
 
-- **`src/game/` — rules and simulation.** Pure TypeScript for drafting, lineup validation, battle resolution, and campaign progression. Inputs are explicit: state, content, and a random seed where needed. Rules don't read the DOM, wall clock, or storage. Test them without mounting React.
-- **`src/content/` — authored definitions.** Plain typed data for species, planets, and encounters. Use stable IDs to link them. Species define shared traits and abilities; individual recruits reference a species and carry their own stats, potential, and experience. Planets define the gauntlet order; encounters define the opposition and any special conditions.
-- **`src/ui/` — player screens.** React renders the draft, roster, lineup, and battle report. It sends actions to the rules layer and displays the results. Animation controls playback speed, not combat outcomes.
-- **`src/persistence/` — save and load.** Start with one versioned campaign snapshot in `localStorage`. Persist the current draft offer as well as the roster and gauntlet progress so refreshing won't reroll candidates. Save a resolved battle and its applied rewards together, so reloading the results screen neither loses nor grants rewards again. Handle unreadable or unavailable saves without silently overwriting them. Saves stay in one browser profile and can be lost when site data is cleared.
+## Play the prototype
 
-## Battle prototype
+1. Compare three recruits and draft one. Emberhorn can anchor the front line, Riftwing pierces armor and grows quickly, and Sporeveil heals a wounded teammate.
+2. Deploy two creatures. Enemies target the front slot first; Tempo determines who acts before whom.
+3. Run a battle and read the round-by-round report. Both deployed creatures gain experience, including after a loss. You can revise the lineup and retry.
+4. Clear both encounters to earn another draft. The roster carries into the next, tougher gauntlet.
 
-Start with a seeded, round-based auto-battler. The simulator returns an outcome and structured events for the UI to summarize or play back: who acted, what happened, and which matchup or ability influenced it. Keep outcome and playback separate so players can skip the animation without changing the result. If playtests call for tactical choices, add explicit decision points between rounds without changing the draft or roster model.
+The campaign automatically saves in this browser profile. It does not sync across devices and can be lost when site data is cleared. No accounts, network service, or credentials are required.
 
-## First playable
+## Architecture
 
-Prototype one planet with two distinct encounters: **draft one of three → set the lineup → battle and see why it went that way → gain experience → play the next encounter → earn another draft**. Give the first offer a real trade-off: immediate strength, higher long-term potential, or a role the roster lacks. Validate that a reload preserves the offer and progress, and that replaying a fixed seed gives the same battle result.
+- `src/game/`: browser-independent campaign transitions and seeded battle resolution. A battle returns the outcome and the events used in the report. Resolving a battle applies rewards in the same state transition that records its outcome.
+- `src/content/`: typed species, planet, and encounter definitions. Individual creatures reference a species and carry their own experience and starting variation.
+- `src/persistence/`: one versioned, validated local storage snapshot, including the current draft offer and battle report. An unreadable save stays untouched until the player chooses to replace it.
+- `src/ui/`: responsive React screens styled with Tailwind and shadcn primitives. The UI presents state and sends player actions to the rules layer.
 
-Expand to more planets once players can explain why they drafted a creature and how that choice affected an encounter. Keep exact combat formulas, progression curves, defeat consequences, and roster limits open until the loop has been playtested.
-
-## Running locally
-
-There is nothing to install or run until the playable scaffold is added.
+The prototype uses Vite and TypeScript. It does not commit the design to exact combat formulas, long-term roster limits, or defeat penalties. Validate that draft picks change lineup decisions and battle performance before expanding the content or adding tactical controls.

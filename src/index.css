@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme {
+  --color-background: #141611;
+  --color-foreground: #eae8d9;
+  --color-border: #34372d;
+  --color-input: #555b46;
+  --color-muted-foreground: #aeafa1;
+  --color-primary: #d7ed88;
+  --color-primary-foreground: #191f0f;
+  --color-secondary: #282d1e;
+  --color-secondary-foreground: #eae8d9;
+  --color-accent: #262c1b;
+  --color-accent-foreground: #d7ed88;
+  --color-destructive: #f08779;
+  --color-ring: #d7ed88;
+}
