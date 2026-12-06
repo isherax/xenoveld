@@ -1,4 +1,4 @@
-# Creature Draft Strategy Game
+# Xenoveld
 
 A single-player sci-fi strategy game about drafting alien creatures, developing a roster, and taking it through planetary gauntlets. Battles are short tests of roster-building decisions. This repository records the starting architecture; there is no runnable game yet.
 
