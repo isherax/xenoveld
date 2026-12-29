@@ -175,34 +175,48 @@ const illustrations = {
 } satisfies Record<SpeciesId, (props: IllustrationProps) => React.JSX.Element>
 
 function FoilReflection({ surfaceId }: { surfaceId: string }) {
+  const clipId = `${surfaceId}-clip`
   const maskId = `${surfaceId}-mask`
-  const spectrumId = `${surfaceId}-spectrum`
+  const grainId = `${surfaceId}-grain`
+  const primaryId = `${surfaceId}-primary`
+  const secondaryId = `${surfaceId}-secondary`
   return <>
     <defs>
+      <clipPath id={clipId}><use href={`#${surfaceId}`}/></clipPath>
+      {/* Fine, curved grain is part of the surface, independent of the reflected color. */}
+      <pattern id={grainId} width="61" height="23" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
+        <rect width="61" height="23" fill="white" opacity=".66"/>
+        <g fill="none" stroke="white" strokeLinecap="round">
+          <path d="M-5 5Q15 7 28 3T65 2M-4 17Q18 19 34 14T65 13" opacity=".66" strokeWidth="1.15"/>
+          <path d="M-7 9Q14 13 32 7T67 7M-5 13Q14 17 30 11T67 10M-4 22Q14 24 31 19T65 18" opacity=".44" strokeWidth=".8"/>
+        </g>
+      </pattern>
       <mask id={maskId} x="0" y="0" width="300" height="160" maskUnits="userSpaceOnUse" style={{ maskType: 'alpha' }}>
-        <use href={`#${surfaceId}`}/>
+        <rect width="300" height="160" clipPath={`url(#${clipId})`} fill={`url(#${grainId})`}/>
       </mask>
-      {/* Unequal gaps and sharp color changes break up the reflection into diffracted streaks. */}
-      <linearGradient id={spectrumId} x2="108" gradientUnits="userSpaceOnUse" gradientTransform="rotate(32)" spreadMethod="repeat">
-        <stop offset="0" stopColor="var(--foil-split)" stopOpacity="0"/>
-        <stop offset=".14" stopColor="var(--foil-split)" stopOpacity=".5"/>
-        <stop offset=".18" stopColor="var(--foil-main)" stopOpacity=".84"/>
-        <stop offset=".195" stopColor="var(--foil-peak)"/>
-        <stop offset=".215" stopColor="var(--foil-main)" stopOpacity=".68"/>
-        <stop offset=".27" stopColor="var(--foil-main)" stopOpacity="0"/>
-        <stop offset=".29" stopColor="var(--foil-split)" stopOpacity=".48"/>
-        <stop offset=".305" stopColor="var(--foil-peak)" stopOpacity=".82"/>
-        <stop offset=".348" stopColor="var(--foil-split)" stopOpacity="0"/>
-        <stop offset=".63" stopColor="var(--foil-main)" stopOpacity="0"/>
-        <stop offset=".69" stopColor="var(--foil-main)" stopOpacity=".46"/>
-        <stop offset=".71" stopColor="var(--foil-peak)" stopOpacity=".72"/>
-        <stop offset=".755" stopColor="var(--foil-split)" stopOpacity=".55"/>
-        <stop offset=".84" stopColor="var(--foil-split)" stopOpacity="0"/>
+      <radialGradient id={primaryId}>
+        <stop offset="0" stopColor="var(--foil-peak)"/>
+        <stop offset=".32" stopColor="var(--foil-main)" stopOpacity=".94"/>
+        <stop offset=".57" stopColor="var(--foil-main)" stopOpacity=".78"/>
+        <stop offset=".83" stopColor="var(--foil-main)" stopOpacity=".29"/>
+        <stop offset="1" stopColor="var(--foil-main)" stopOpacity="0"/>
+      </radialGradient>
+      <radialGradient id={secondaryId}>
+        <stop offset="0" stopColor="var(--foil-split)" stopOpacity=".91"/>
+        <stop offset=".43" stopColor="var(--foil-split)" stopOpacity=".74"/>
+        <stop offset=".8" stopColor="var(--foil-split)" stopOpacity=".23"/>
         <stop offset="1" stopColor="var(--foil-split)" stopOpacity="0"/>
-      </linearGradient>
+      </radialGradient>
     </defs>
-    <g mask={`url(#${maskId})`}>
-      <rect className="specimen-foil" x="-24" y="0" width="348" height="160" fill={`url(#${spectrumId})`}/>
+    <g className="specimen-foil" mask={`url(#${maskId})`}>
+      <g className="specimen-foil-angle">
+        <ellipse cx="106" cy="68" rx="99" ry="56" transform="rotate(-31 106 68)" fill={`url(#${primaryId})`}/>
+        <ellipse cx="202" cy="105" rx="92" ry="50" transform="rotate(-14 202 105)" fill={`url(#${secondaryId})`}/>
+      </g>
+      <g className="specimen-foil-angle">
+        <ellipse cx="100" cy="102" rx="95" ry="48" transform="rotate(18 100 102)" fill={`url(#${secondaryId})`}/>
+        <ellipse cx="213" cy="69" rx="100" ry="61" transform="rotate(-30 213 69)" fill={`url(#${primaryId})`}/>
+      </g>
     </g>
   </>
 }

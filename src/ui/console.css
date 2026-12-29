@@ -85,28 +85,31 @@ button, select { cursor: pointer; }
 [data-rarity=Common] { --rarity-ink: #c9cbbb; --rarity-edge: #53584a; --rarity-bg: #252820; }
 [data-rarity=Rare] {
   --rarity-ink: #e3e7ed; --rarity-edge: #858e97; --rarity-bg: #2b3036;
-  --foil-main: #cde3ff; --foil-split: #beabf6; --foil-peak: #f7fdff; --foil-period: 4.8s;
+  --foil-main: #cbe8ff; --foil-split: #9095f4; --foil-peak: #f7fdff; --foil-period: 4.4s;
 }
 [data-rarity=Epic] {
   --rarity-ink: #ffe2a1; --rarity-edge: #a58950; --rarity-bg: #3a2c17;
-  --foil-main: #ffd44f; --foil-split: #f8a354; --foil-peak: #fff3bd; --foil-period: 5.2s;
+  --foil-main: #ffda61; --foil-split: #f49248; --foil-peak: #fff6c1; --foil-period: 4.8s;
 }
 [data-rarity=Legendary] {
   --rarity-ink: #ffc7c6; --rarity-edge: #aa575b; --rarity-bg: #421f24;
-  --foil-main: #ff556d; --foil-split: #eb79aa; --foil-peak: #ffd6c9; --foil-period: 5.6s;
+  --foil-main: #ff655b; --foil-split: #ed487e; --foil-peak: #ffe3c3; --foil-period: 5.2s;
 }
-.specimen-foil { opacity: .46; pointer-events: none; }
+.specimen-foil { pointer-events: none; }
+.specimen-foil-angle { opacity: .64; }
+.specimen-foil-angle + .specimen-foil-angle { opacity: .24; }
 @media (prefers-reduced-motion: no-preference) {
-  .candidate:nth-of-type(2) { --foil-phase: -1.35s; }
-  .candidate:nth-of-type(3) { --foil-phase: -2.8s; }
-  .specimen-foil {
-    animation: specimen-diffraction var(--foil-period) ease-in-out var(--foil-phase, -.8s) infinite;
+  .candidate:nth-of-type(2) { --foil-phase: -1.2s; }
+  .candidate:nth-of-type(3) { --foil-phase: -2.6s; }
+  .specimen-foil-angle {
+    animation: specimen-foil-reflect var(--foil-period) ease-in-out var(--foil-phase, -.6s) infinite;
   }
-  /* The grooves shift a little within each facet, as they do under a small change in angle. */
-  @keyframes specimen-diffraction {
-    0%, 100% { transform: translateX(-8px); opacity: .32; }
-    44% { transform: translateX(9px); opacity: .78; }
-    64% { transform: translateX(12px); opacity: .55; }
+  .specimen-foil-angle + .specimen-foil-angle {
+    animation-delay: calc(var(--foil-phase, -.6s) - var(--foil-period) / 2);
+  }
+  @keyframes specimen-foil-reflect {
+    0%, 100% { opacity: .96; }
+    50% { opacity: .08; }
   }
 }
 .candidate .specimen-portrait { min-height: 159px; height: clamp(159px, 13.2vw, 190px); }
