@@ -91,21 +91,22 @@ button, select { cursor: pointer; }
 [data-rarity=Common] { --rarity-ink: #c9cbbb; --rarity-edge: #53584a; --rarity-bg: #252820; }
 [data-rarity=Rare] {
   --rarity-ink: #e3e7ed; --rarity-edge: #858e97; --rarity-bg: #2b3036;
-  --foil-main: #d7e8f4; --foil-split: #aebfe7; --foil-peak: #f9fdff; --foil-accent: #d4e5e9;
+  --foil-main: #d7e8f4; --foil-split: #aebfe7; --foil-accent: #d4e5e9;
 }
 [data-rarity=Epic] {
   --rarity-ink: #ffe2a1; --rarity-edge: #a58950; --rarity-bg: #3a2c17;
-  --foil-main: #ffda61; --foil-split: #f6a350; --foil-peak: #fff4d0; --foil-accent: #ffe292;
+  --foil-main: #ffda61; --foil-split: #f6a350; --foil-accent: #ffe292;
+  --foil-shine-core: #ffd674; --foil-shine-shoulder: #ffc452; --foil-shine-edge: #ffa645;
 }
 [data-rarity=Legendary] {
   --rarity-ink: #f0dfef; --rarity-edge: #966eac; --rarity-bg: #33253e;
-  --foil-peak: #fcffff; --foil-accent: #c8ff90;
+  --foil-accent: #c8ff90;
   --foil-inner: #ffdc61; --foil-main: #ff4989; --foil-fringe: #c96aff;
   --foil-split-inner: #56ffd1; --foil-split: #39cbff; --foil-split-fringe: #786cff;
 }
 .specimen-grid-foil {
   position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%;
-  opacity: .18; pointer-events: none;
+  opacity: .42; pointer-events: none;
   /* Intersect the chrome exclusions with the union of the two original grid tracks. */
   mask-image:
     radial-gradient(ellipse 75px 30px at 51px 21px, transparent 75%, #000),

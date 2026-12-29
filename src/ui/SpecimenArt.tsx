@@ -176,60 +176,81 @@ const illustrations = {
 
 const reflectionNames = ['bloom', 'wash', 'glint'] as const
 
+function SpecularGradient({ id, facets = false }: { id: string; facets?: boolean }) {
+  const core = facets ? 'var(--foil-shine-core, #fffefd)' : '#fffefd'
+  const shoulder = facets ? 'var(--foil-shine-shoulder, #fbfdff)' : '#fbfdff'
+  const edge = facets ? 'var(--foil-shine-edge, #f4fbff)' : '#f4fbff'
+  return (
+    <radialGradient id={id}>
+      <stop offset=".09" stopColor={core}/>
+      <stop offset=".27" stopColor={shoulder} stopOpacity=".92"/>
+      <stop offset=".52" stopColor={edge} stopOpacity=".48"/>
+      <stop offset=".76" stopColor={edge} stopOpacity=".13"/>
+      <stop offset="1" stopColor={edge} stopOpacity="0"/>
+    </radialGradient>
+  )
+}
+
 function FoilDefinitions({ surfaceId }: { surfaceId: string }) {
-  const grainId = `${surfaceId}-grain`
   const warmId = `${surfaceId}-warm`
   const coolId = `${surfaceId}-cool`
   const accentId = `${surfaceId}-accent`
+  const specularId = `${surfaceId}-specular`
   return (
     <defs>
       <clipPath id={`${surfaceId}-clip`}><use href={`#${surfaceId}`}/></clipPath>
-      {/* Fine, curved grain is part of the surface, independent of the reflected color. */}
-      <pattern id={grainId} width="61" height="23" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
-        <rect width="61" height="23" fill="white" opacity=".74"/>
-        <g fill="none" stroke="white" strokeLinecap="round">
-          <path d="M-5 5Q15 7 28 3T65 2M-4 17Q18 19 34 14T65 13" opacity=".72" strokeWidth="1.15"/>
-          <path d="M-7 9Q14 13 32 7T67 7M-5 13Q14 17 30 11T67 10M-4 22Q14 24 31 19T65 18" opacity=".48" strokeWidth=".8"/>
-        </g>
-      </pattern>
-      <mask id={`${surfaceId}-mask`} x="0" y="0" width="300" height="160" maskUnits="userSpaceOnUse" style={{ maskType: 'alpha' }}>
-        <rect width="300" height="160" fill={`url(#${grainId})`}/>
-      </mask>
-      {/* Each light has its own footprint; only its strength changes. */}
+      {/* Broad colored falloffs surround smaller near-white reflections. */}
       <radialGradient id={warmId}>
-        <stop offset="0" stopColor="var(--foil-peak)"/>
-        <stop offset=".24" stopColor="var(--foil-peak)"/>
-        <stop offset=".43" stopColor="var(--foil-inner, var(--foil-main))" stopOpacity=".98"/>
-        <stop offset=".60" stopColor="var(--foil-main)" stopOpacity=".88"/>
-        <stop offset=".83" stopColor="var(--foil-fringe, var(--foil-main))" stopOpacity=".36"/>
+        <stop offset="0" stopColor="var(--foil-inner, var(--foil-main))" stopOpacity=".89"/>
+        <stop offset=".31" stopColor="var(--foil-inner, var(--foil-main))" stopOpacity=".82"/>
+        <stop offset=".59" stopColor="var(--foil-main)" stopOpacity=".71"/>
+        <stop offset=".82" stopColor="var(--foil-fringe, var(--foil-main))" stopOpacity=".29"/>
         <stop offset="1" stopColor="var(--foil-fringe, var(--foil-main))" stopOpacity="0"/>
       </radialGradient>
       <radialGradient id={coolId}>
-        <stop offset="0" stopColor="var(--foil-peak)"/>
-        <stop offset=".18" stopColor="var(--foil-peak)"/>
-        <stop offset=".38" stopColor="var(--foil-split-inner, var(--foil-split))" stopOpacity=".96"/>
-        <stop offset=".59" stopColor="var(--foil-split)" stopOpacity=".84"/>
-        <stop offset=".83" stopColor="var(--foil-split-fringe, var(--foil-split))" stopOpacity=".39"/>
+        <stop offset="0" stopColor="var(--foil-split-inner, var(--foil-split))" stopOpacity=".86"/>
+        <stop offset=".34" stopColor="var(--foil-split-inner, var(--foil-split))" stopOpacity=".73"/>
+        <stop offset=".59" stopColor="var(--foil-split)" stopOpacity=".62"/>
+        <stop offset=".83" stopColor="var(--foil-split-fringe, var(--foil-split))" stopOpacity=".32"/>
         <stop offset="1" stopColor="var(--foil-split-fringe, var(--foil-split))" stopOpacity="0"/>
       </radialGradient>
       <radialGradient id={accentId}>
-        <stop offset="0" stopColor="var(--foil-peak)"/>
-        <stop offset=".31" stopColor="var(--foil-peak)" stopOpacity=".98"/>
-        <stop offset=".57" stopColor="var(--foil-accent)" stopOpacity=".87"/>
-        <stop offset=".79" stopColor="var(--foil-accent)" stopOpacity=".42"/>
+        <stop offset="0" stopColor="var(--foil-accent)" stopOpacity=".86"/>
+        <stop offset=".36" stopColor="var(--foil-accent)" stopOpacity=".79"/>
+        <stop offset=".71" stopColor="var(--foil-accent)" stopOpacity=".31"/>
         <stop offset="1" stopColor="var(--foil-accent)" stopOpacity="0"/>
       </radialGradient>
-      <g id={`${surfaceId}-bloom`}>
-        <ellipse cx="99" cy="88" rx="113" ry="67" transform="rotate(-26 99 88)" fill={`url(#${warmId})`}/>
-        <ellipse cx="202" cy="108" rx="76" ry="40" transform="rotate(12 202 108)" fill={`url(#${coolId})`} opacity=".55"/>
+      <SpecularGradient id={specularId}/>
+      <SpecularGradient id={`${surfaceId}-facet-specular`} facets/>
+      <g id={`${surfaceId}-bloom`} fill={`url(#${specularId})`}>
+        <g id={`${surfaceId}-bloom-color`}>
+          <ellipse cx="99" cy="88" rx="113" ry="67" transform="rotate(-26 99 88)" fill={`url(#${warmId})`}/>
+          <ellipse cx="202" cy="108" rx="76" ry="40" transform="rotate(12 202 108)" fill={`url(#${coolId})`} opacity=".55"/>
+        </g>
+        <g id={`${surfaceId}-bloom-shine`}>
+          <ellipse cx="114" cy="65" rx="68" ry="28" transform="rotate(-23 114 65)"/>
+          <ellipse cx="215" cy="77" rx="35" ry="18" transform="rotate(-15 215 77)" opacity=".59"/>
+        </g>
       </g>
-      <g id={`${surfaceId}-wash`}>
-        <ellipse cx="214" cy="71" rx="111" ry="69" transform="rotate(19 214 71)" fill={`url(#${coolId})`}/>
-        <ellipse cx="112" cy="66" rx="88" ry="48" transform="rotate(-18 112 66)" fill={`url(#${warmId})`} opacity=".50"/>
+      <g id={`${surfaceId}-wash`} fill={`url(#${specularId})`}>
+        <g id={`${surfaceId}-wash-color`}>
+          <ellipse cx="214" cy="71" rx="111" ry="69" transform="rotate(19 214 71)" fill={`url(#${coolId})`}/>
+          <ellipse cx="112" cy="66" rx="88" ry="48" transform="rotate(-18 112 66)" fill={`url(#${warmId})`} opacity=".50"/>
+        </g>
+        <g id={`${surfaceId}-wash-shine`}>
+          <ellipse cx="200" cy="59" rx="67" ry="30" transform="rotate(-19 200 59)"/>
+          <ellipse cx="88" cy="110" rx="51" ry="22" transform="rotate(-17 88 110)" opacity=".74"/>
+        </g>
       </g>
-      <g id={`${surfaceId}-glint`}>
-        <ellipse cx="147" cy="66" rx="67" ry="46" transform="rotate(-30 147 66)" fill={`url(#${accentId})`}/>
-        <ellipse cx="232" cy="105" rx="53" ry="31" transform="rotate(-23 232 105)" fill={`url(#${warmId})`} opacity=".82"/>
+      <g id={`${surfaceId}-glint`} fill={`url(#${specularId})`}>
+        <g id={`${surfaceId}-glint-color`}>
+          <ellipse cx="147" cy="66" rx="67" ry="46" transform="rotate(-30 147 66)" fill={`url(#${accentId})`}/>
+          <ellipse cx="232" cy="105" rx="53" ry="31" transform="rotate(-23 232 105)" fill={`url(#${warmId})`} opacity=".82"/>
+        </g>
+        <g id={`${surfaceId}-glint-shine`}>
+          <ellipse cx="154" cy="60" rx="51" ry="23" transform="rotate(-15 154 60)"/>
+          <ellipse cx="229" cy="96" rx="43" ry="22" transform="rotate(13 229 96)"/>
+        </g>
       </g>
     </defs>
   )
@@ -237,8 +258,14 @@ function FoilDefinitions({ surfaceId }: { surfaceId: string }) {
 
 function FoilReflection({ surfaceId, facets = false }: { surfaceId: string; facets?: boolean }) {
   return (
-    <g className="specimen-foil" mask={`url(#${surfaceId}-mask)`} clipPath={facets ? `url(#${surfaceId}-clip)` : undefined}>
-      {reflectionNames.map(name => <use key={name} className={`foil-${name}`} href={`#${surfaceId}-${name}`}/>)}
+    <g className="specimen-foil" clipPath={facets ? `url(#${surfaceId}-clip)` : undefined}>
+      {reflectionNames.map(name => facets
+        ? <g key={name} className={`foil-${name}`}>
+          <use href={`#${surfaceId}-${name}-color`} opacity=".54"/>
+          <use href={`#${surfaceId}-${name}-shine`} fill={`url(#${surfaceId}-facet-specular)`}/>
+        </g>
+        : <use key={name} className={`foil-${name}`} href={`#${surfaceId}-${name}`}/>
+      )}
     </g>
   )
 }
