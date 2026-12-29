@@ -85,35 +85,33 @@ button, select { cursor: pointer; }
 [data-rarity=Common] { --rarity-ink: #c9cbbb; --rarity-edge: #53584a; --rarity-bg: #252820; }
 [data-rarity=Rare] {
   --rarity-ink: #e3e7ed; --rarity-edge: #858e97; --rarity-bg: #2b3036;
-  --foil-glint: #e6edf7;
-  --sweep-duration: 7.6s; --sweep-delay: -1.6s;
+  --foil-light: #e6edf7; --foil-period: 8.6s;
 }
 [data-rarity=Epic] {
   --rarity-ink: #ffe2a1; --rarity-edge: #a58950; --rarity-bg: #3a2c17;
-  --foil-glint: #ffda7c;
-  --sweep-duration: 8.3s; --sweep-delay: -2.9s;
+  --foil-light: #ffda7c; --foil-period: 9.4s;
 }
 [data-rarity=Legendary] {
   --rarity-ink: #ffc7c6; --rarity-edge: #aa575b; --rarity-bg: #421f24;
-  --foil-glint: #ff828c;
-  --sweep-duration: 9s; --sweep-delay: -.6s;
+  --foil-light: #ff8291; --foil-period: 10.2s;
 }
-.specimen-portrait:has(.specimen-sheen)::before {
+.specimen-portrait[data-rarity]:not([data-rarity=Common])::before {
   content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none;
   box-shadow: inset 0 0 0 1px var(--rarity-edge);
 }
-.specimen-sheen {
-  /* Foil passes above the illustration but below the labels. */
-  position: absolute; z-index: 1; inset: 0 auto 0 0; width: 38%; pointer-events: none;
-  background: linear-gradient(113deg, transparent 12%, var(--foil-glint) 48%, transparent 83%);
-  opacity: 0;
-}
+.specimen-reflection { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .candidate .specimen-sheen { animation: specimen-shimmer var(--sweep-duration) linear var(--sweep-delay) infinite; }
-  @keyframes specimen-shimmer {
-    0% { transform: translateX(-100%); opacity: 0; }
-    18%, 50% { opacity: .14; }
-    68%, 100% { transform: translateX(265%); opacity: 0; }
+  .candidate:nth-of-type(2) { --foil-phase: -2.4s; }
+  .candidate:nth-of-type(3) { --foil-phase: -4.1s; }
+  .specimen-reflection {
+    /* Rock the reflection in place; the art, its type backdrop, and the labels do not tilt. */
+    display: block; position: absolute; z-index: 1; inset: -20%; pointer-events: none;
+    background: radial-gradient(ellipse 52% 38% at 43% 43%, var(--foil-light), transparent 84%);
+    animation: specimen-reflect var(--foil-period) ease-in-out var(--foil-phase, -.7s) infinite;
+  }
+  @keyframes specimen-reflect {
+    0%, 100% { transform: perspective(580px) rotateZ(-11deg) rotateY(-12deg) rotateX(7deg); opacity: .035; }
+    50% { transform: perspective(580px) rotateZ(13deg) rotateY(12deg) rotateX(-8deg); opacity: .21; }
   }
 }
 .candidate .specimen-portrait { min-height: 159px; height: clamp(159px, 13.2vw, 190px); }

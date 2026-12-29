@@ -195,11 +195,13 @@ export function SpecimenArt({ id }: { id: SpeciesId }) {
   )
 }
 
-export function SpecimenPortrait({ id, children }: { id: SpeciesId; children?: React.ReactNode }) {
+export function SpecimenPortrait({ id, reflect = false, children }: {
+  id: SpeciesId; reflect?: boolean; children?: React.ReactNode
+}) {
   const { rarity, tone } = species[id]
   return <span className={`specimen-portrait tone-${tone}`} data-rarity={rarity}>
     <SpecimenArt id={id} />
-    {rarity !== 'Common' && <span className="specimen-sheen" aria-hidden="true"/>}
+    {reflect && rarity !== 'Common' && <span className="specimen-reflection" aria-hidden="true"/>}
     {children}
   </span>
 }
