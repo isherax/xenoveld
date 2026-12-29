@@ -79,9 +79,84 @@ function Duskcap() {
   </>
 }
 
+function Cairnback() {
+  return <>
+    <path fill="#382a23" d="m43 105 19-16 21 3 12-25 23-22 41-9 44 14 21 24 11 22 17-3 15 13-9 17-21 2-17-10-13 12 9 14-13 4-24-17-24 4-6 13-17-1-8-17-19-5-17 16-17-2 7-16-16-4-16 9-18-8Z"/>
+    <path fill="#925638" d="m85 100 13-30 23-20 37-9 40 14 22 24 7 22-33 20-48 5-43-13Z"/>
+    <path fill="#ba7b50" d="m99 70 23-20 36-9 19 8-24 14-32 6-20 17Zm16 16 32-19 35-5 23 14-14 17-33 8-40 1Zm67-33 17 4 19 21-10-4-15-13Z"/>
+    <path fill="#e1a56a" d="m119 55 27-9 11 2-20 8-21 6Zm39 17 24-5 14 9-15-2-29 5-18 10Zm-53 28 23 7 30 1-24 5-23-4Z"/>
+    <path fill="#ac6948" d="m43 105 21-12 17 5 5 13-22 8-16-5 12-4Zm191-3 17-5 10 8-3 10-19 3-13-7 12-3Z"/>
+    <path fill="none" stroke="#573727" strokeWidth="2" d="m95 87 15 6 6 12m34-43 9 6m39 24-8 12-29 8m-7 12 26-4 21-11"/>
+    <path fill="#f3c881" d="m94 109 10 1-2 5-7-2Zm123-3 5-5 2 4-3 4Z"/>
+  </>
+}
+
+function Glinttail() {
+  return <>
+    <path fill="#24453d" d="M37 134l27-19 18-21 27-14 31 1 36 15 21-6 25-16 17-22-9-13-24-1-16 10-8-4 13-17 33-4 23 12 7 19-12 24-20 20-29 18-28 3-17-4 6 17 23 6-7 6-22-4-18-20-20 1-18 20-23 3 10-11 13-6 9-15-25 1-17 20-27 4Z"/>
+    <path fill="#4e8c72" d="m66 115 18-20 26-12 23 2-13 15-24 10-20 12Zm66-15 12-14 33 14 22-6 14 5-25 15-27 2-28-6Zm86-12 23-17 13-19-5 18-13 15-12 8Z"/>
+    <path fill="#65a98b" d="m229 78 13-19 5-13-9-10-16-5-24 3 28-8 22 11 7 17-10 15Z"/>
+    <path fill="#afd9ac" d="m195 35-11 11-2 8-5-6 7-12 10-5Zm-99 61 14-8 14 1-8 7-15 4Zm49-4 20 7 8 8-17-3-15-7Z"/>
+    <path fill="#254740" d="m57 117 21-2-8 10-16 10-19 2 10-11Zm55 0 13 3-14 19-21 3 7-8 9-4Zm47 0 14 0 6 14 22 7-7 5-23-3Z"/>
+    <path fill="#d2edb4" d="m76 104 8-7 3 4-5 5Z"/>
+    <path fill="none" stroke="#376754" strokeWidth="2" d="m92 107 11-6 14-1m59 5 14 2 13-5m35-28 5-8m3-26-8-6"/>
+  </>
+}
+
+function Silkmender() {
+  return <>
+    <path fill="#4c3a5b" d="M72 119c-5-19 15-24 41-27-7-20 6-47 34-56 34-10 58 7 59 32 19 4 33 16 33 31-2 20-27 30-58 26-24 16-64 17-94 6Z"/>
+    <path fill="#936c9f" d="M78 116c3-10 23-17 42-19 15-3 34 3 39 15 3 7-1 14-12 18-28 9-65 0-69-14Zm81-12c12-17 33-29 49-31 16 4 27 14 27 25-1 14-24 24-53 22-9-1-18-8-23-16Z"/>
+    <path fill="#a87caf" d="M118 89c-5-19 7-42 32-50 26-8 50 5 51 24-11 7-22 11-35 22-10 8-27 12-48 4Z"/>
+    <path fill="#d6aacf" d="M128 64c12-17 39-27 56-17-17-2-39 3-56 17Zm17 15c18-16 35-16 51-19-14 7-32 8-46 22Zm42 20c13-12 30-15 39-9-15-2-27 4-39 9ZM85 114c15-10 39-15 58-7-17-3-40 1-58 7Z"/>
+    <path fill="none" stroke="#be92bf" strokeWidth="2" strokeLinecap="round" d="M145 39q-8-17-25-18m47 15q12-19 30-17M104 129q-8 10-28 13m58-10q-11 13-27 16m99-26q10 10 26 12m-47-9q2 15 23 19"/>
+    <path fill="#f0cce3" d="m147 90 8-2-2 5-6 1Zm17-7 7-4-1 6-5 3Z"/>
+    <g fill="#c999c7"><circle cx="92" cy="74" r="2"/><circle cx="222" cy="64" r="2"/><circle cx="111" cy="52" r="1.5"/><circle cx="249" cy="107" r="1.5"/></g>
+  </>
+}
+
+function Monolith() {
+  return <>
+    <path fill="#392923" d="m43 134 14-37 23-15 15-39 28-16 30 9 20-19 28 11 12 41 23 9 17 23-4 23-20 8-16-13-16 7-4 18-23 2-8-24-20-2-8 27-27-1-4-30-14 3-10 23-26 1Z"/>
+    <path fill="#935036" d="m72 92 19-14 11-34 21-12 24 11-8 42-32 13-4 9-39 15Zm71-6 11-39 20-24 24 9 12 39-18 24-29 18-24-7Zm57 11 16-21 23 9 11 17-8 17-20 3-12-10-20 3Z"/>
+    <path fill="#bf7a4e" d="m101 51 22-14 16 7-15 14-23 19Zm58-4 17-21 19 8-6 21-23 30-20 11Zm54 40 9-5 15 6 7 12-16 4-19-5Z"/>
+    <path fill="#dd9b62" d="m108 51 14-11 10 5-13 6-15 12Zm58-8 12-14 12 5-10 5-16 16Zm47 54 12-5 13 6-14 4Z"/>
+    <path fill="#75432e" d="m48 134 19-10 23-5-10 23-24 1Zm63-19 11-9 18 2-7 33-20 1Zm53 7 17-15 16 10-7 24-17 1Z"/>
+    <path fill="none" stroke="#4c3025" strokeWidth="2" d="m100 80 13 3 15-9m43-7 15-8 9-17m-36 59 14 1 24-16m15 19 10 6 18-5"/>
+    <path fill="#ffca7b" d="m228 108 11-4-2 6-7 1Z"/>
+  </>
+}
+
+function Glasslance() {
+  return <>
+    <path fill="#204039" d="m131 96-33-10-46-36-16-25 37 10 48 30 25 25 22-14 17-6 2 11-12 20-19 13 4 12-14 20-5-15-7-11-29 7-52 4-22-10 39-16 40-6Zm45-12 16-23 32-25 37-13-13 24-39 29-20 11 16-3 40 5 23 15-32 5-38-4-26-9Z"/>
+    <path fill="#467e6d" d="m43 30 55 25 40 38-42-19Zm-3 91 45-15 47-5-26 13-45 12Zm149-45 33-33 31-15-25 30-25 15Zm12 13 42 5 15 9-36-1-31-9Z"/>
+    <path fill="#77b49c" d="m49 34 45 21 29 24-35-20Zm10 87 52-14-23 10-29 7ZM248 33l-19 21-25 15 19-17Zm-29 60 24 4 10 5-27-3Z"/>
+    <path fill="#356452" d="m136 100 15-11 12-10 20-7 0 10-12 16-18 12-6 19-2 14-7-21Z"/>
+    <path fill="#a2cbb0" d="m141 101 14-9 12-12 11-4-10 13-16 9-7 12Zm1 16 8-7-5 20Z"/>
+    <path fill="#d8f0be" d="m172 81 8-5-2 6-7 3Z"/>
+    <path fill="none" stroke="#a8cfb6" strokeWidth="1.2" d="m73 48 13 14 28 17m-4-6 8 14m-47 33 28-6 17-7m113-55-12 13-13 5m27 27-18-5"/>
+  </>
+}
+
+function Crownloom() {
+  return <>
+    <path fill="none" stroke="#574064" strokeWidth="8" strokeLinecap="round" d="M146 82q-6 35-29 44l-36 11m60-58q3 48 2 60l-10 9m26-63q9 21 24 32l34 19m-51-53q-2 26 21 46l6 17m-79-59q-11 26-40 28l-18 10m129-41q14 27 36 25l23 10"/>
+    <path fill="#53405e" d="M88 83 66 44l22 10 28 18 4-43 24 18 11-29 15 26 25-18-2 44 47-25-19 38-30 20-36 9-40-10Z"/>
+    <path fill="#a170a3" d="m72 49 23 12 23 20 5-45 21 18 11-29 14 27 22-18-2 46 44-27-19 31-36 16-31 5-39-12-17-11Z"/>
+    <path fill="#c994bc" d="m78 54 16 14 23 20-17-8-13-12Zm49-12 17 19 5 27-16-14Zm28-13 11 31-12 31 1-29Zm33 11-6 34-17 16 13-22Zm38 20-16 18-26 13 25-20Z"/>
+    <path fill="#663f70" d="M113 88q38 15 79-2-10 17-41 19-23-3-38-17Z"/>
+    <path fill="#f0bdd6" d="m137 94 9 2-3 4-6-2Zm23 3 8-2-2 5-7 1Z"/>
+    <path fill="none" stroke="#ae80b1" strokeWidth="2" strokeLinecap="round" d="M127 107q-11 15-31 21l-15 9m61-31q0 26-1 34l-8 8m38-46q12 18 33 25l13 9m-45-24q5 10 17 21l4 13"/>
+    <g fill="#e1a7ce"><circle cx="98" cy="40" r="2"/><circle cx="208" cy="39" r="2"/><circle cx="234" cy="85" r="1.5"/><circle cx="70" cy="90" r="1.5"/><circle cx="163" cy="17" r="1.5"/></g>
+  </>
+}
+
 const illustrations = {
   emberhorn: Emberhorn, riftwing: Riftwing, sporeveil: Sporeveil,
   cinderjaw: Cinderjaw, needlewing: Needlewing, duskcap: Duskcap,
+  cairnback: Cairnback, glinttail: Glinttail, silkmender: Silkmender,
+  monolith: Monolith, glasslance: Glasslance, crownloom: Crownloom,
 } satisfies Record<SpeciesId, () => React.JSX.Element>
 
 export function SpecimenArt({ id }: { id: SpeciesId }) {
@@ -107,8 +182,8 @@ export function SpecimenArt({ id }: { id: SpeciesId }) {
   )
 }
 
-export function SpecimenPortrait({ id, children }: { id: SpeciesId; children?: React.ReactNode }) {
-  return <span className={`specimen-portrait tone-${species[id].tone}`}>
+export function SpecimenPortrait({ id, foil = false, children }: { id: SpeciesId; foil?: boolean; children?: React.ReactNode }) {
+  return <span className={`specimen-portrait tone-${species[id].tone}${foil ? ' foil-portrait' : ''}`}>
     <SpecimenArt id={id} />
     {children}
   </span>

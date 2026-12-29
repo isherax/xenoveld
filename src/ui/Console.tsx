@@ -1,13 +1,16 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import type { RefObject } from 'react'
+import { AlertDialog } from '@base-ui/react/alert-dialog'
 import {
   ArrowDown, ArrowLeft, ArrowRight, AudioLines, Check, ChevronRight, CircleDot,
-  Crosshair, Flag, FlaskConical, Orbit, Radar, Shield, Swords, Users, Zap,
+  Crosshair, Flag, FlaskConical, Orbit, Radar, RotateCcw, Shield, Sparkles, Swords, Users, Zap,
 } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { planet, species, stats } from '../content/vespera'
 import { advance, attributes, level } from '../game/campaign'
 import type { Campaign, Creature } from '../game/campaign'
-import { loadSave, writeSave } from '../persistence/save'
+import { startNewGame, writeSave } from '../persistence/save'
+import type { Session } from '../persistence/save'
 import { BattlePlayback, DeploymentBoard } from './Battlefield'
 import { SpecimenPortrait } from './SpecimenArt'
 import { roleIcons } from './specimenRoles'
@@ -56,12 +59,16 @@ function Candidate({ creature, index, checked, onSelect }: {
   const values = attributes(creature)
   return (
     <label className={`candidate tone-${profile.tone}${checked ? ' selected' : ''}`}>
-      <input className="sr-only" type="radio" name="candidate" checked={checked} onChange={onSelect} aria-label={`${profile.name}, ${profile.role}`} />
-      <SpecimenPortrait id={creature.species}>
+      <input className="sr-only" type="radio" name="candidate" checked={checked} onChange={onSelect} aria-label={`${profile.name}, ${profile.rarity} ${profile.role}${creature.foil ? ', foil' : ''}`} />
+      <SpecimenPortrait id={creature.species} foil={creature.foil}>
         <span className="portrait-caption"><span>SPECIMEN / 0{index + 1}</span><span className="selection-mark">{checked && <Check size={13} strokeWidth={2.8} />}</span></span>
         <span className="portrait-coordinate" aria-hidden="true">⌖ &nbsp; VPS–0{index + 1}</span>
       </SpecimenPortrait>
       <div className="candidate-info">
+        <div className="specimen-labels">
+          <span className="rarity-badge" data-rarity={profile.rarity}>{profile.rarity}</span>
+          {creature.foil && <span className="foil-badge"><Sparkles size={11} aria-hidden="true"/> Foil</span>}
+        </div>
         <div className="candidate-name"><h3>{profile.name}</h3><span className="role"><Role size={12} />{profile.role}</span></div>
         <p className="lineage">{profile.lineage}</p>
         <dl className="stat-list">
@@ -89,13 +96,13 @@ function Draft({ offer, picked, onSelect, onRecruit }: {
 }) {
   const recruit = offer.find(({ id }) => id === picked) ?? offer[0]
   return <>
-    <SectionTitle kicker="01 / RECRUITMENT" title="Draft your specimen" description="Three candidates. One slot. What does your crew need?" indicator="3 CANDIDATES DETECTED" />
+    <SectionTitle kicker="01 / RECRUITMENT" title="Draft your specimen" description="One Bulwark, one Striker, one Support. Which does your crew need?" indicator="3 CANDIDATES DETECTED" />
     <fieldset className="draft-grid">
       <legend className="sr-only">Select one candidate to recruit</legend>
       {offer.map((creature, index) => <Candidate key={creature.id} creature={creature} index={index} checked={creature.id === recruit.id} onSelect={() => onSelect(creature.id)} />)}
     </fieldset>
     <div className="action-strip">
-      <div className="action-note"><span className="action-icon"><FlaskConical size={18}/></span><div><strong>One pick per draft</strong><p>Your recruit joins the expedition roster immediately.</p></div></div>
+      <div className="action-note"><span className="action-icon"><FlaskConical size={18}/></span><div><strong>One pick per draft</strong><p>Every draft includes a Rare or Epic. A foil finish is cosmetic.</p></div></div>
       <Button className="command-button" onClick={() => onRecruit(recruit.id)}>Recruit {species[recruit.species].name}<ArrowRight size={17} /></Button>
     </div>
   </>
@@ -105,8 +112,8 @@ function UnitRow({ creature, tag }: { creature: Creature; tag?: string }) {
   const profile = species[creature.species]
   const power = attributes(creature)
   return <div className={`unit-row tone-${profile.tone}`}>
-    <SpecimenPortrait id={creature.species}/>
-    <div className="unit-name"><strong>{profile.name}</strong><span>{profile.role} · Lv. {level(creature)} · {creature.xp} XP</span></div>
+    <SpecimenPortrait id={creature.species} foil={creature.foil}/>
+    <div className="unit-name"><strong>{profile.name}</strong><span>{profile.rarity} {profile.role}{creature.foil ? ' · Foil' : ''}</span><span>Lv. {level(creature)} · {creature.xp} XP</span></div>
     <div className="unit-stats" aria-label={`${power.Force} force, ${power.Guard} guard, ${power.Tempo} tempo`}><span><Swords size={13}/> {power.Force}</span><span><Shield size={13}/> {power.Guard}</span><span><Zap size={13}/> {power.Tempo}</span></div>
     {tag && <span className="unit-tag">{tag}</span>}
   </div>
@@ -176,18 +183,50 @@ function Route({ campaign }: { campaign: Campaign }) {
   </>
 }
 
-export default function Console() {
-  const [{ campaign, save }, setSession] = useState(loadSave)
+function NewGame({ board, onStart }: { board: RefObject<HTMLDivElement | null>; onStart: () => void }) {
+  const cancel = useRef<HTMLButtonElement>(null)
+  const confirmed = useRef(false)
+  return <AlertDialog.Root
+    onOpenChange={(open) => { if (open) confirmed.current = false }}
+    onOpenChangeComplete={(open) => { if (!open && confirmed.current) board.current?.focus() }}
+  >
+    <AlertDialog.Trigger render={<Button variant="outline" className="new-game-button"/>}><RotateCcw size={14}/> New game</AlertDialog.Trigger>
+    <AlertDialog.Portal>
+      <AlertDialog.Backdrop className="restart-backdrop"/>
+      <AlertDialog.Popup className="restart-dialog" initialFocus={cancel} finalFocus={() => !confirmed.current}>
+        <AlertDialog.Title>Start a new game?</AlertDialog.Title>
+        <AlertDialog.Description>This replaces your current expedition and its roster in this browser. The new game begins with a fresh draft.</AlertDialog.Description>
+        <div className="restart-actions">
+          <AlertDialog.Close render={<Button ref={cancel} variant="outline"/>}>Cancel</AlertDialog.Close>
+          <AlertDialog.Close render={<Button variant="destructive" onClick={() => {
+            confirmed.current = true
+            onStart()
+          }}/>}>Start new game</AlertDialog.Close>
+        </div>
+      </AlertDialog.Popup>
+    </AlertDialog.Portal>
+  </AlertDialog.Root>
+}
+
+export default function Console({ initialSession }: { initialSession: Session }) {
+  const [{ campaign, save }, setSession] = useState(initialSession)
   const [section, setSection] = useState<Section>('command')
   const [picked, setPicked] = useState<string | null>(null)
   const [round, setRound] = useState(() => campaign.flow.phase === 'report' ? campaign.flow.report.rounds.length : 0)
-  const boardId = 'operations-board'
+  const board = useRef<HTMLDivElement>(null)
   function apply(action: Parameters<typeof advance>[1]) {
     const updated = advance(campaign, action)
     if (updated === campaign) return
     setSession({ campaign: updated, save: save === 'invalid' ? save : writeSave(updated) })
     if (action.type === 'battle') setRound(0)
-    if (action.type !== 'lineup') document.getElementById(boardId)?.focus()
+    if (updated.flow.phase === 'draft') setPicked(null)
+    if (action.type !== 'lineup') board.current?.focus()
+  }
+  function restart() {
+    setSession(startNewGame())
+    setSection('command')
+    setPicked(null)
+    setRound(0)
   }
   const flow = campaign.flow
   return <div className="console-shell">
@@ -199,12 +238,12 @@ export default function Console() {
         <nav className="top-nav" aria-label="Console">
           {sections.map(({ id, label, icon: Icon }) => <Button key={id} variant="ghost" className="nav-button" aria-current={section === id ? 'page' : undefined} onClick={() => setSection(id)}><Icon size={16}/> {label}</Button>)}
         </nav>
-        <div className="online"><span className="indicator-dot"/> <span>FIELD TERMINAL</span> <b>V.01</b></div>
+        <NewGame board={board} onStart={restart}/>
       </div>
     </header>
     <main className="shell-width">
       <Mission campaign={campaign} />
-      <div id={boardId} className="operations-board" tabIndex={-1}>
+      <div ref={board} className="operations-board" tabIndex={-1}>
         {save !== 'ready' && <div className="save-notice" role="status">
           {save === 'invalid' ? <>The existing save can't be read. This run is temporary unless you replace it. <Button variant="outline" onClick={() => setSession({ campaign, save: writeSave(campaign) })}>Replace save</Button></> : 'Browser storage is unavailable. Progress may be lost when you reload.'}
         </div>}

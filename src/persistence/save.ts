@@ -3,16 +3,22 @@ import type { Campaign } from '../game/campaign'
 
 const key = 'xenoveld:campaign'
 
-export function newCampaign() {
+function newCampaign() {
   return createCampaign(crypto.getRandomValues(new Uint32Array(1))[0])
 }
 
 export type SaveState = 'ready' | 'invalid' | 'unavailable'
+export type Session = { campaign: Campaign; save: SaveState }
 
-export function loadSave(): { campaign: Campaign; save: SaveState } {
+export function startNewGame(): Session {
+  const campaign = newCampaign()
+  return { campaign, save: writeSave(campaign) }
+}
+
+export function loadSave(): Session {
   try {
     const raw = localStorage.getItem(key)
-    if (raw === null) return { campaign: newCampaign(), save: 'ready' }
+    if (raw === null) return startNewGame()
     try {
       const campaign = decodeCampaign(JSON.parse(raw))
       if (campaign) return { campaign, save: 'ready' }

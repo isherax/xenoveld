@@ -25,15 +25,15 @@ function CombatantCard({ creature, slot, side, hp, previousHp, active, onPress }
   const maximum = maxHealth(creature)
   const delta = hp !== undefined && previousHp !== undefined ? hp - previousHp : 0
   const teamLabel = side === 'crew' ? 'Crew' : 'Wild'
-  const label = `${positions[slot]}: ${profile.name}, ${profile.role}`
+  const label = `${positions[slot]}: ${profile.name}, ${profile.role}${creature.foil ? ', foil' : ''}`
   const classes = `combatant-card tone-${profile.tone}${active ? ' active-slot' : ''}${hp === 0 ? ' downed' : ''}`
   return <div className={classes}>
-    <SpecimenPortrait id={creature.species}>
+    <SpecimenPortrait id={creature.species} foil={creature.foil}>
       <span className="formation-tag"><span>{teamLabel} / {slot === 0 ? 'Front' : 'Rear'}</span>{active && <Check size={12}/>}</span>
     </SpecimenPortrait>
     <div className="combatant-details">
       <div className="combatant-name"><strong>{profile.name}</strong><span>Lv. {level(creature)}</span></div>
-      <div className="combatant-role"><span><Role size={13}/>{profile.role}</span><span>{profile.trait}</span></div>
+      <div className="combatant-role"><span><Role size={13}/>{profile.role}{creature.foil ? ' · Foil' : ''}</span><span>{profile.trait}</span></div>
       {hp === undefined
         ? <dl className="combatant-stats">{Object.entries(statIcons).map(([key, Icon]) => {
           const stat = key as keyof typeof statIcons
@@ -99,10 +99,10 @@ export function DeploymentBoard({ campaign, onAction }: { campaign: Campaign; on
         const position = campaign.lineup.indexOf(creature.id)
         const status = position === 0 ? 'Front' : position === 1 ? 'Rear' : 'Reserve'
         return <Button key={creature.id} variant="ghost" className={`crew-choice tone-${profile.tone}`}
-          aria-label={`Choose ${profile.name} #${index + 1}, level ${level(creature)}, ${status}`}
+          aria-label={`Choose ${profile.name} #${index + 1}${creature.foil ? ', foil' : ''}, level ${level(creature)}, ${status}`}
           aria-pressed={position === slot} onClick={() => deploy(creature.id)}>
-          <SpecimenPortrait id={creature.species}/>
-          <span className="crew-choice-label"><strong>{profile.name}</strong><span>{status} · Lv. {level(creature)}</span></span>
+          <SpecimenPortrait id={creature.species} foil={creature.foil}/>
+          <span className="crew-choice-label"><strong>{profile.name}{creature.foil ? ' · Foil' : ''}</strong><span>{status} · Lv. {level(creature)}</span></span>
         </Button>
       })}</div>
     </section>

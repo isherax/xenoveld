@@ -1,12 +1,13 @@
 import { z } from 'zod'
-import { planet, species, stats } from '../content/vespera'
-import type { SpeciesId, Stat } from '../content/vespera'
+import { planet, recruits, roles, species, stats } from '../content/vespera'
+import type { Rarity, SpeciesId, Stat } from '../content/vespera'
 
 const creatureSchema = z.object({
   id: z.string().min(1),
   species: z.custom<SpeciesId>((id) => typeof id === 'string' && Object.hasOwn(species, id)),
   xp: z.number().int().nonnegative(),
   variation: z.int().min(-1).max(1),
+  foil: z.boolean().default(false),
 })
 
 export const openingOrders = {
@@ -100,20 +101,37 @@ export function maxHealth(creature: Creature) {
   return 21 + attributes(creature).Guard * 2
 }
 
+const recruitIds = Object.keys(recruits) as (keyof typeof recruits)[]
+
 function makeOffer(seed: number, cycle: number): [Creature, Creature, Creature] {
-  const roll = random(seed + Math.imul(cycle, 9137))
-  const recruit = (species: SpeciesId): Creature => ({
-    id: `${species}-${cycle}`, species, xp: 0, variation: cycle === 1 ? 0 : Math.floor(roll() * 3) - 1,
-  })
-  return [recruit('emberhorn'), recruit('riftwing'), recruit('sporeveil')]
+  // Mix the campaign and cycle so neighboring seeds don't produce correlated opening rolls.
+  const key = seed ^ Math.imul(cycle, 0x9e3779b9)
+  const mixed = Math.imul(key ^ (key >>> 16), 0x45d9f3b)
+  const roll = random(Math.imul(mixed ^ (mixed >>> 16), 0x45d9f3b))
+  const featuredSlot = Math.floor(roll() * roles.length)
+  const makeCandidate = (index: number): Creature => {
+    const featured = index === featuredSlot
+    const chance = roll()
+    // At least one Rare or Epic; other roles still get an independent rarity roll.
+    const rarity: Rarity = chance < (featured ? 0.20 : 0.04) ? 'Epic'
+      : chance < (featured ? 1 : 0.28) ? 'Rare' : 'Common'
+    const pool = recruitIds.filter((id) => recruits[id].role === roles[index] && recruits[id].rarity === rarity)
+    const species = pool[Math.floor(roll() * pool.length)]
+    return {
+      id: `${species}-${cycle}`, species, xp: 0,
+      variation: cycle === 1 ? 0 : Math.floor(roll() * 3) - 1,
+      foil: roll() < 0.08,
+    }
+  }
+  return [makeCandidate(0), makeCandidate(1), makeCandidate(2)]
 }
 
 export function createCampaign(seed: number): Campaign {
   return {
     version: 1, seed: seed >>> 0, cycle: 1, encounter: 0, attempt: 0,
     roster: [
-      { id: 'cinderjaw-starter', species: 'cinderjaw', xp: 0, variation: 0 },
-      { id: 'needlewing-starter', species: 'needlewing', xp: 0, variation: 0 },
+      { id: 'cinderjaw-starter', species: 'cinderjaw', xp: 0, variation: 0, foil: false },
+      { id: 'needlewing-starter', species: 'needlewing', xp: 0, variation: 0, foil: false },
     ],
     lineup: ['cinderjaw-starter', 'needlewing-starter'],
     flow: { phase: 'draft', offer: makeOffer(seed, 1) },
@@ -124,7 +142,7 @@ export function deploymentFor(campaign: Campaign): [Creature, Creature, Creature
   const getCrew = (id: string) => campaign.roster.find((creature) => creature.id === id)!
   const opponents = planet.encounters[campaign.encounter].opponents
   const getOpponent = (slot: 0 | 1): Creature => ({
-    id: `opp-${slot}`, species: opponents[slot], xp: Math.min(7, campaign.cycle - 1) * 40, variation: 0,
+    id: `opp-${slot}`, species: opponents[slot], xp: Math.min(7, campaign.cycle - 1) * 40, variation: 0, foil: false,
   })
   return [getCrew(campaign.lineup[0]), getCrew(campaign.lineup[1]), getOpponent(0), getOpponent(1)]
 }

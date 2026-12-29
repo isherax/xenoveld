@@ -1,22 +1,100 @@
 import { describe, expect, it } from 'vitest'
-import { advance, attributes, createCampaign, decodeCampaign, deploymentFor, level, maxHealth, resolveBattle } from './campaign'
+import { recruits, roles, species } from '../content/vespera'
+import { advance, attributes, createCampaign, decodeCampaign, deploymentFor, level, maxHealth, openingOrders, resolveBattle } from './campaign'
 import type { Campaign } from './campaign'
 
 const restored = (campaign: Campaign) => decodeCampaign(JSON.parse(JSON.stringify(campaign)))
 
-function draft(id = 'emberhorn-1', seed = 420) {
-  return advance(createCampaign(seed), { type: 'draft', id })
+function legacyOpening() {
+  const campaign = createCampaign(420)
+  return {
+    ...campaign,
+    roster: campaign.roster.map(({ id, species, xp, variation }) => ({ id, species, xp, variation })),
+    flow: { phase: 'draft', offer: [
+      { id: 'emberhorn-1', species: 'emberhorn', xp: 0, variation: 0 },
+      { id: 'riftwing-1', species: 'riftwing', xp: 0, variation: 0 },
+      { id: 'sporeveil-1', species: 'sporeveil', xp: 0, variation: 0 },
+    ] },
+  }
+}
+
+function draft(id = 'emberhorn-1') {
+  return advance(decodeCampaign(legacyOpening())!, { type: 'draft', id })
 }
 
 describe('expedition campaign', () => {
+  it('creates a deterministic opening with one recruit per role and at least one Rare or Epic', () => {
+    const seen = new Set<string>()
+    const foilRarities = new Set<string>()
+    const counts = { Common: 0, Rare: 0, Epic: 0, foil: 0 }
+    for (let seed = 0; seed < 1000; seed += 1) {
+      const campaign = createCampaign(seed)
+      expect(campaign).toEqual(createCampaign(seed))
+      if (campaign.flow.phase !== 'draft') throw new Error('Expected an opening draft')
+      const { offer } = campaign.flow
+      expect(offer.map((creature) => species[creature.species].role)).toEqual(roles)
+      expect(offer.some((creature) => species[creature.species].rarity !== 'Common')).toBe(true)
+      for (const creature of offer) {
+        expect(creature).toMatchObject({ xp: 0, variation: 0 })
+        seen.add(creature.species)
+        const rarity = species[creature.species].rarity
+        counts[rarity] += 1
+        if (creature.foil) {
+          counts.foil += 1
+          foilRarities.add(rarity)
+        }
+      }
+    }
+    expect(seen).toEqual(new Set(Object.keys(recruits)))
+    expect(foilRarities).toEqual(new Set(['Common', 'Rare', 'Epic']))
+    expect(counts.Common).toBeGreaterThan(counts.Rare)
+    expect(counts.Rare).toBeGreaterThan(counts.Epic)
+    expect(counts.foil / 3000).toBeCloseTo(0.08, 1)
+  })
+
   it('preserves the offered individuals and grants only the selected recruit', () => {
     const opening = createCampaign(420)
+    if (opening.flow.phase !== 'draft') throw new Error('Expected an opening draft')
+    const recruit = opening.flow.offer[1]
     expect(restored(opening)).toEqual(opening)
-    expect(opening.flow.phase === 'draft' && opening.flow.offer).toHaveLength(3)
     expect(advance(opening, { type: 'draft', id: 'unknown' })).toBe(opening)
-    const campaign = advance(opening, { type: 'draft', id: 'riftwing-1' })
-    expect(campaign.roster.map(({ id }) => id)).toEqual(['cinderjaw-starter', 'needlewing-starter', 'riftwing-1'])
-    expect(advance(campaign, { type: 'draft', id: 'emberhorn-1' })).toBe(campaign)
+    const campaign = advance(opening, { type: 'draft', id: recruit.id })
+    expect(campaign.roster).toEqual([...opening.roster, recruit])
+    expect(campaign.lineup[1]).toBe(recruit.id)
+    expect(advance(campaign, { type: 'draft', id: opening.flow.offer[0].id })).toBe(campaign)
+  })
+
+  it('keeps the original pending offer and treats old specimens as standard finish', () => {
+    const legacy = legacyOpening()
+    const campaign = decodeCampaign(legacy)!
+    expect(campaign.roster).toEqual(legacy.roster.map((creature) => ({ ...creature, foil: false })))
+    expect(campaign.flow).toEqual({
+      phase: 'draft', offer: legacy.flow.offer.map((creature) => ({ ...creature, foil: false })),
+    })
+  })
+
+  it('preserves a foil through recruitment and replay without changing combat', () => {
+    const opening = createCampaign(420)
+    if (opening.flow.phase !== 'draft') throw new Error('Expected an opening draft')
+    const [plain, striker, support] = opening.flow.offer
+    const foil = { ...plain, foil: true }
+    const standardRun = advance(opening, { type: 'draft', id: plain.id })
+    const foilRun = advance({
+      ...opening, flow: { phase: 'draft', offer: [foil, striker, support] },
+    }, { type: 'draft', id: foil.id })
+    expect(restored(foilRun)?.roster.at(-1)).toEqual(foil)
+    expect(attributes(foil)).toEqual(attributes(plain))
+    expect(maxHealth(foil)).toBe(maxHealth(plain))
+    const battle = (campaign: Campaign) => restored(advance(campaign, { type: 'battle' }))!
+    const standardFlow = battle(standardRun).flow
+    const foilFlow = battle(foilRun).flow
+    if (standardFlow.phase !== 'report' || foilFlow.phase !== 'report') throw new Error('Expected a battle report')
+    expect(foilFlow.report).toEqual({
+      ...standardFlow.report, replay: {
+        ...standardFlow.report.replay,
+        combatants: [foil, ...standardFlow.report.replay!.combatants.slice(1)],
+      },
+    })
   })
 
   it('makes the battle repeatable and uses lineup order and abilities', () => {
@@ -65,6 +143,12 @@ describe('expedition campaign', () => {
     expect(decodeCampaign(invalid)).toBeNull()
   })
 
+  it('loads a legacy illustrated report with the same combatants and health snapshots', () => {
+    const result = advance(draft(), { type: 'battle' })
+    const legacy = JSON.parse(JSON.stringify(result, (key, value) => key === 'foil' ? undefined : value))
+    expect(decodeCampaign(legacy)).toEqual(result)
+  })
+
   it('saves XP with the outcome and cannot grant it twice after reload', () => {
     const campaign = draft()
     const result = advance(campaign, { type: 'battle' })
@@ -95,7 +179,10 @@ describe('expedition campaign', () => {
     expect(second.flow).toMatchObject({ phase: 'report', report: { won: true } })
     const freshOffer = advance(second, { type: 'continue' })
     expect(freshOffer).toMatchObject({ cycle: 2, encounter: 0, roster: second.roster })
-    expect(freshOffer.flow).toMatchObject({ phase: 'draft', offer: [{ id: 'emberhorn-2' }, { id: 'riftwing-2' }, { id: 'sporeveil-2' }] })
+    if (freshOffer.flow.phase !== 'draft') throw new Error('Expected a new draft')
+    expect(freshOffer.flow.offer.map((creature) => species[creature.species].role)).toEqual(roles)
+    expect(freshOffer.flow.offer.map(({ id, species }) => id === `${species}-2`)).toEqual([true, true, true])
+    expect(advance(second, { type: 'continue' })).toEqual(freshOffer)
     expect(restored(freshOffer)).toEqual(freshOffer)
   })
 
@@ -105,12 +192,39 @@ describe('expedition campaign', () => {
     expect(attributes(creat('riftwing-1', 240)).Force).toBeGreaterThan(attributes(creat('emberhorn-1', 240)).Force)
   })
 
+  it('provides a viable opening gauntlet for each recruit with lineup and order choices', () => {
+    const played = new Set<string>()
+    const orders = Object.keys(openingOrders) as (keyof typeof openingOrders)[]
+    for (let seed = 0; seed < 100 && played.size < Object.keys(recruits).length; seed += 1) {
+      const campaign = createCampaign(seed)
+      if (campaign.flow.phase !== 'draft') throw new Error('Expected an opening draft')
+      for (const recruit of campaign.flow.offer) {
+        if (played.has(recruit.species)) continue
+        let run = advance(campaign, { type: 'draft', id: recruit.id })
+        for (let battle = 0; battle < 4 && run.flow.phase === 'lineup'; battle += 1) {
+          expect(run.attempt, recruit.species).toBeLessThan(2)
+          const choices = campaign.lineup.flatMap((id): Campaign['lineup'][] => [[id, recruit.id], [recruit.id, id]])
+          const outcomes = choices.flatMap((lineup) => orders.map((order) =>
+            advance(advance(run, { type: 'lineup', lineup }), { type: 'battle', order })))
+          const result = outcomes.find(({ flow }) => flow.phase === 'report' && flow.report.won) ?? advance(run, { type: 'battle' })
+          run = advance(result, { type: 'continue' })
+        }
+        expect(run, recruit.species).toMatchObject({ cycle: 2, flow: { phase: 'draft' } })
+        played.add(recruit.species)
+      }
+    }
+    expect(played).toEqual(new Set(Object.keys(recruits)))
+  })
+
   it('rejects unknown versions, species, and invalid lineup references', () => {
     const campaign = createCampaign(420)
     expect(decodeCampaign({ ...campaign, version: 2 })).toBeNull()
     expect(decodeCampaign({ ...campaign, lineup: ['missing', campaign.lineup[1]] })).toBeNull()
     expect(decodeCampaign({
       ...campaign, roster: [{ ...campaign.roster[0], species: 'prototype' }, campaign.roster[1]],
+    })).toBeNull()
+    expect(decodeCampaign({
+      ...campaign, roster: [{ ...campaign.roster[0], foil: 'foil' }, campaign.roster[1]],
     })).toBeNull()
   })
 })

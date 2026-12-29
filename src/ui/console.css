@@ -35,8 +35,14 @@ button, select { cursor: pointer; }
 .top-nav .nav-button { height: 100%; padding: 0 16px; border: 0; border-radius: 0; position: relative; color: var(--low); font-size: 13px; font-weight: 700; }
 .top-nav .nav-button:hover, .top-nav .nav-button[aria-current] { color: var(--acid); background: #22261c; }
 .top-nav .nav-button[aria-current]::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: var(--acid); }
-.online { display: flex; gap: 8px; align-items: center; font: 10px var(--mono); letter-spacing: .05em; color: var(--low); }
-.online b { margin-left: 5px; padding: 3px 5px; border: 1px solid var(--edge); font-weight: 400; color: var(--muted); }
+.topbar .new-game-button { min-height: 36px; border-radius: 2px; color: var(--ink); font-size: 12px; }
+.topbar .new-game-button:hover { border-color: #839455; }
+.restart-backdrop { position: fixed; inset: 0; z-index: 20; background: #080a07c9; }
+.restart-dialog { position: fixed; z-index: 21; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: min(420px, calc(100% - 28px)); padding: 20px; background: var(--surface); border: 1px solid #6f725c; box-shadow: 0 16px 55px #080a07b3; }
+.restart-dialog h2 { font: 700 34px/1 var(--display); margin-bottom: 8px; }
+.restart-dialog p { color: var(--low); font-size: 13px; }
+.restart-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; margin-top: 20px; }
+.restart-actions button { min-height: 38px; border-radius: 2px; }
 .indicator-dot { width: 6px; height: 6px; background: var(--acid); border-radius: 50%; display: inline-block; flex: none; }
 .mission { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 36px 0 29px; }
 .location { color: var(--acid); }
@@ -76,6 +82,11 @@ button, select { cursor: pointer; }
   background-image: radial-gradient(ellipse at 50% 62%, transparent 25%, #121510bf 95%), repeating-linear-gradient(90deg, #ffffff08 0 1px, transparent 1px 24px), repeating-linear-gradient(#ffffff08 0 1px, transparent 1px 24px);
 }
 .specimen-portrait::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .20; background: repeating-linear-gradient(0deg, #05070438 0 1px, transparent 1px 4px); }
+.foil-portrait::before {
+  content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: linear-gradient(126deg, #9276db38, transparent 24%, #82d6cb48 42%, #efc98b40 51%, #d89cce45 60%, transparent 76%, #a5bedd36);
+  box-shadow: inset 0 0 0 1px #cdd8f280;
+}
 .candidate .specimen-portrait { min-height: 159px; height: clamp(159px, 13.2vw, 190px); }
 .portrait-caption, .portrait-coordinate { position: absolute; z-index: 1; font: 9px var(--mono); letter-spacing: .07em; }
 .portrait-caption { inset: 11px 11px auto; display: flex; justify-content: space-between; align-items: center; }
@@ -85,8 +96,14 @@ button, select { cursor: pointer; }
 .selected .selection-mark { background: var(--acid); color: #202613; border-color: var(--acid); }
 .specimen-art { display: block; width: min(100%, 340px); transform: translateY(3px); }
 .candidate-info { padding: 13px 15px 14px; }
-.candidate-name { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.candidate-name { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
 .candidate h3 { font-size: clamp(25px, 3vw, 34px); line-height: 1; color: var(--ink); overflow-wrap: anywhere; }
+.specimen-labels { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+.rarity-badge, .foil-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid; font: 9px/1.35 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.rarity-badge[data-rarity=Common] { color: #c9cbbb; border-color: #53584a; background: #252820; }
+.rarity-badge[data-rarity=Rare] { color: #ace0ed; border-color: #456b76; background: #1c3038; }
+.rarity-badge[data-rarity=Epic] { color: #f5c2fa; border-color: #81598b; background: #382439; }
+.foil-badge { color: #f1e4ff; border-color: #81799f; background: linear-gradient(110deg, #3c465e, #584062 60%, #4a3c30); }
 .role { display: inline-flex; align-items: center; gap: 4px; background: var(--tint); padding: 4px 6px; font: 10px/1 var(--mono); white-space: nowrap; }
 .lineage { font-size: 12px; font-style: italic; color: var(--low); margin: 3px 0 14px; }
 .stat-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; margin-bottom: 12px; }
@@ -138,15 +155,14 @@ button, select { cursor: pointer; }
 .save-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; border: 1px solid #9a764c; color: #f2c694; margin-bottom: 12px; font-size: 12px; }
 
 @media (max-width: 880px) {
-  .online { display: none; }
   .candidate-info { padding-inline: 10px; }
   .stat-list { gap: 6px; }
 }
 
 @media (max-width: 690px) {
   .shell-width, .topbar-inner { width: calc(100% - 28px); }
-  .topbar-inner { flex-wrap: wrap; justify-content: center; gap: 0; padding-top: 11px; }
-  .brand { margin-right: auto; }
+  .topbar-inner { flex-wrap: wrap; gap: 0; padding-top: 9px; }
+  .brand { flex-basis: 100%; padding-bottom: 5px; }
   .top-nav { gap: 0; min-height: 44px; }
   .top-nav .nav-button { padding-inline: 8px; font-size: 11px; }
   .top-nav .nav-button svg { width: 13px; height: 13px; }
@@ -170,10 +186,8 @@ button, select { cursor: pointer; }
 }
 
 @media (max-width: 415px) {
-  .topbar-inner { flex-direction: column; padding-top: 8px; }
-  .brand { margin-right: 0; }
-  .top-nav { justify-content: center; }
-  .top-nav .nav-button { padding-inline: 13px; }
+  .top-nav .nav-button { padding-inline: 7px; }
+  .top-nav .nav-button svg { display: none; }
   .action-strip { align-items: stretch; flex-direction: column; }
   .footer { font-size: 8px; }
   .unit-row { gap: 6px; }
