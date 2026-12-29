@@ -174,16 +174,19 @@ const illustrations = {
   monolith: Monolith, glasslance: Glasslance, crownloom: Crownloom, sunvault: Sunvault,
 } satisfies Record<SpeciesId, (props: IllustrationProps) => React.JSX.Element>
 
+const reflectionNames = ['bloom', 'wash', 'glint'] as const
+
 function FoilDefinitions({ surfaceId }: { surfaceId: string }) {
   const grainId = `${surfaceId}-grain`
-  const primaryId = `${surfaceId}-primary`
-  const secondaryId = `${surfaceId}-secondary`
+  const warmId = `${surfaceId}-warm`
+  const coolId = `${surfaceId}-cool`
+  const accentId = `${surfaceId}-accent`
   return (
     <defs>
       <clipPath id={`${surfaceId}-clip`}><use href={`#${surfaceId}`}/></clipPath>
       {/* Fine, curved grain is part of the surface, independent of the reflected color. */}
       <pattern id={grainId} width="61" height="23" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
-        <rect width="61" height="23" fill="white" opacity=".70"/>
+        <rect width="61" height="23" fill="white" opacity=".74"/>
         <g fill="none" stroke="white" strokeLinecap="round">
           <path d="M-5 5Q15 7 28 3T65 2M-4 17Q18 19 34 14T65 13" opacity=".72" strokeWidth="1.15"/>
           <path d="M-7 9Q14 13 32 7T67 7M-5 13Q14 17 30 11T67 10M-4 22Q14 24 31 19T65 18" opacity=".48" strokeWidth=".8"/>
@@ -192,29 +195,41 @@ function FoilDefinitions({ surfaceId }: { surfaceId: string }) {
       <mask id={`${surfaceId}-mask`} x="0" y="0" width="300" height="160" maskUnits="userSpaceOnUse" style={{ maskType: 'alpha' }}>
         <rect width="300" height="160" fill={`url(#${grainId})`}/>
       </mask>
-      {/* Bright specular cores fall off into softer colored reflections. */}
-      <radialGradient id={primaryId}>
+      {/* Each light has its own footprint; only its strength changes. */}
+      <radialGradient id={warmId}>
         <stop offset="0" stopColor="var(--foil-peak)"/>
-        <stop offset=".16" stopColor="var(--foil-peak)"/>
-        <stop offset=".37" stopColor="var(--foil-inner, var(--foil-main))" stopOpacity=".97"/>
+        <stop offset=".24" stopColor="var(--foil-peak)"/>
+        <stop offset=".43" stopColor="var(--foil-inner, var(--foil-main))" stopOpacity=".98"/>
         <stop offset=".60" stopColor="var(--foil-main)" stopOpacity=".88"/>
-        <stop offset=".82" stopColor="var(--foil-fringe, var(--foil-main))" stopOpacity=".41"/>
+        <stop offset=".83" stopColor="var(--foil-fringe, var(--foil-main))" stopOpacity=".36"/>
         <stop offset="1" stopColor="var(--foil-fringe, var(--foil-main))" stopOpacity="0"/>
       </radialGradient>
-      <radialGradient id={secondaryId}>
-        <stop offset="0" stopColor="var(--foil-peak)" stopOpacity=".96"/>
-        <stop offset=".30" stopColor="var(--foil-split-inner, var(--foil-split))" stopOpacity=".89"/>
-        <stop offset=".54" stopColor="var(--foil-split)" stopOpacity=".82"/>
-        <stop offset=".82" stopColor="var(--foil-split-fringe, var(--foil-split))" stopOpacity=".34"/>
+      <radialGradient id={coolId}>
+        <stop offset="0" stopColor="var(--foil-peak)"/>
+        <stop offset=".18" stopColor="var(--foil-peak)"/>
+        <stop offset=".38" stopColor="var(--foil-split-inner, var(--foil-split))" stopOpacity=".96"/>
+        <stop offset=".59" stopColor="var(--foil-split)" stopOpacity=".84"/>
+        <stop offset=".83" stopColor="var(--foil-split-fringe, var(--foil-split))" stopOpacity=".39"/>
         <stop offset="1" stopColor="var(--foil-split-fringe, var(--foil-split))" stopOpacity="0"/>
       </radialGradient>
-      <g id={`${surfaceId}-angle-a`}>
-        <ellipse cx="106" cy="68" rx="99" ry="56" transform="rotate(-31 106 68)" fill={`url(#${primaryId})`}/>
-        <ellipse cx="202" cy="105" rx="92" ry="50" transform="rotate(-14 202 105)" fill={`url(#${secondaryId})`}/>
+      <radialGradient id={accentId}>
+        <stop offset="0" stopColor="var(--foil-peak)"/>
+        <stop offset=".31" stopColor="var(--foil-peak)" stopOpacity=".98"/>
+        <stop offset=".57" stopColor="var(--foil-accent)" stopOpacity=".87"/>
+        <stop offset=".79" stopColor="var(--foil-accent)" stopOpacity=".42"/>
+        <stop offset="1" stopColor="var(--foil-accent)" stopOpacity="0"/>
+      </radialGradient>
+      <g id={`${surfaceId}-bloom`}>
+        <ellipse cx="99" cy="88" rx="113" ry="67" transform="rotate(-26 99 88)" fill={`url(#${warmId})`}/>
+        <ellipse cx="202" cy="108" rx="76" ry="40" transform="rotate(12 202 108)" fill={`url(#${coolId})`} opacity=".55"/>
       </g>
-      <g id={`${surfaceId}-angle-b`}>
-        <ellipse cx="100" cy="102" rx="95" ry="48" transform="rotate(18 100 102)" fill={`url(#${secondaryId})`}/>
-        <ellipse cx="213" cy="69" rx="100" ry="61" transform="rotate(-30 213 69)" fill={`url(#${primaryId})`}/>
+      <g id={`${surfaceId}-wash`}>
+        <ellipse cx="214" cy="71" rx="111" ry="69" transform="rotate(19 214 71)" fill={`url(#${coolId})`}/>
+        <ellipse cx="112" cy="66" rx="88" ry="48" transform="rotate(-18 112 66)" fill={`url(#${warmId})`} opacity=".50"/>
+      </g>
+      <g id={`${surfaceId}-glint`}>
+        <ellipse cx="147" cy="66" rx="67" ry="46" transform="rotate(-30 147 66)" fill={`url(#${accentId})`}/>
+        <ellipse cx="232" cy="105" rx="53" ry="31" transform="rotate(-23 232 105)" fill={`url(#${warmId})`} opacity=".82"/>
       </g>
     </defs>
   )
@@ -223,8 +238,7 @@ function FoilDefinitions({ surfaceId }: { surfaceId: string }) {
 function FoilReflection({ surfaceId, facets = false }: { surfaceId: string; facets?: boolean }) {
   return (
     <g className="specimen-foil" mask={`url(#${surfaceId}-mask)`} clipPath={facets ? `url(#${surfaceId}-clip)` : undefined}>
-      <use className="specimen-foil-angle" href={`#${surfaceId}-angle-a`}/>
-      <use className="specimen-foil-angle" href={`#${surfaceId}-angle-b`}/>
+      {reflectionNames.map(name => <use key={name} className={`foil-${name}`} href={`#${surfaceId}-${name}`}/>)}
     </g>
   )
 }

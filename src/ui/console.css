@@ -91,15 +91,15 @@ button, select { cursor: pointer; }
 [data-rarity=Common] { --rarity-ink: #c9cbbb; --rarity-edge: #53584a; --rarity-bg: #252820; }
 [data-rarity=Rare] {
   --rarity-ink: #e3e7ed; --rarity-edge: #858e97; --rarity-bg: #2b3036;
-  --foil-main: #d7e8f4; --foil-split: #a7ade3; --foil-peak: #f9fdff; --foil-period: 4.4s;
+  --foil-main: #d7e8f4; --foil-split: #aebfe7; --foil-peak: #f9fdff; --foil-accent: #d4e5e9;
 }
 [data-rarity=Epic] {
   --rarity-ink: #ffe2a1; --rarity-edge: #a58950; --rarity-bg: #3a2c17;
-  --foil-main: #ffda61; --foil-split: #f49248; --foil-peak: #fff9dc; --foil-period: 4.8s;
+  --foil-main: #ffda61; --foil-split: #f6a350; --foil-peak: #fff4d0; --foil-accent: #ffe292;
 }
 [data-rarity=Legendary] {
   --rarity-ink: #f0dfef; --rarity-edge: #966eac; --rarity-bg: #33253e;
-  --foil-peak: #fcffff; --foil-period: 5.2s;
+  --foil-peak: #fcffff; --foil-accent: #c8ff90;
   --foil-inner: #ffdc61; --foil-main: #ff4989; --foil-fringe: #c96aff;
   --foil-split-inner: #56ffd1; --foil-split: #39cbff; --foil-split-fringe: #786cff;
 }
@@ -116,20 +116,34 @@ button, select { cursor: pointer; }
   mask-composite: intersect, intersect, intersect, add, add;
 }
 .specimen-foil { pointer-events: none; }
-.specimen-foil-angle { opacity: .64; }
-.specimen-foil-angle + .specimen-foil-angle { opacity: .24; }
+.foil-bloom { opacity: .67; }
+.foil-wash { opacity: .34; }
+.foil-glint { opacity: .27; }
 @media (prefers-reduced-motion: no-preference) {
-  .candidate:nth-of-type(2) { --foil-phase: -1.2s; }
-  .candidate:nth-of-type(3) { --foil-phase: -2.6s; }
-  .specimen-foil-angle {
-    animation: specimen-foil-reflect var(--foil-period) ease-in-out var(--foil-phase, -.6s) infinite;
+  .candidate:nth-of-type(2) { --foil-phase: -1.7s; }
+  .candidate:nth-of-type(3) { --foil-phase: -3.1s; }
+  /* The broad lights overlap on independent rhythms; the smaller catch rises and fades sooner. */
+  .foil-bloom { animation: foil-bloom 6.7s ease-in-out var(--foil-phase, -.7s) infinite; }
+  .foil-wash { animation: foil-wash 8.9s ease-in-out calc(var(--foil-phase, -.7s) - 1.8s) infinite; }
+  .foil-glint { animation: foil-glint 5.3s ease-in-out calc(var(--foil-phase, -.7s) - .5s) infinite; }
+  @keyframes foil-bloom {
+    0%, 100% { opacity: .30; }
+    28% { opacity: 1; }
+    51% { opacity: .87; }
+    80% { opacity: .23; }
   }
-  .specimen-foil-angle + .specimen-foil-angle {
-    animation-delay: calc(var(--foil-phase, -.6s) - var(--foil-period) / 2);
+  @keyframes foil-wash {
+    0%, 100% { opacity: .88; }
+    21% { opacity: .70; }
+    42% { opacity: .18; }
+    61% { opacity: .31; }
+    84% { opacity: .98; }
   }
-  @keyframes specimen-foil-reflect {
-    0%, 100% { opacity: .96; }
-    50% { opacity: .08; }
+  @keyframes foil-glint {
+    0%, 76%, 100% { opacity: .07; }
+    22% { opacity: .10; }
+    37% { opacity: .93; }
+    52% { opacity: .37; }
   }
 }
 .candidate .specimen-portrait { min-height: 159px; height: clamp(159px, 13.2vw, 190px); }
