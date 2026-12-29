@@ -97,6 +97,16 @@ button, select { cursor: pointer; }
   --foil-inner: #ffdc61; --foil-main: #ff4989; --foil-fringe: #c96aff;
   --foil-split-inner: #56ffd1; --foil-split: #39cbff; --foil-split-fringe: #786cff;
 }
+.specimen-portrait-foil {
+  position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%;
+  opacity: .18; pointer-events: none;
+  /* Soft exclusions beneath the translucent caption, selection mark, and coordinate. */
+  mask-image:
+    radial-gradient(ellipse 75px 30px at 51px 21px, transparent 75%, #000),
+    radial-gradient(ellipse 29px 29px at calc(100% - 21px) 21px, transparent 72%, #000),
+    radial-gradient(ellipse 63px 26px at calc(100% - 43px) calc(100% - 14px), transparent 70%, #000);
+  mask-composite: intersect;
+}
 .specimen-foil { pointer-events: none; }
 .specimen-foil-angle { opacity: .64; }
 .specimen-foil-angle + .specimen-foil-angle { opacity: .24; }

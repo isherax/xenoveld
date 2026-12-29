@@ -174,15 +174,13 @@ const illustrations = {
   monolith: Monolith, glasslance: Glasslance, crownloom: Crownloom, sunvault: Sunvault,
 } satisfies Record<SpeciesId, (props: IllustrationProps) => React.JSX.Element>
 
-function FoilReflection({ surfaceId }: { surfaceId: string }) {
-  const clipId = `${surfaceId}-clip`
-  const maskId = `${surfaceId}-mask`
+function FoilDefinitions({ surfaceId }: { surfaceId: string }) {
   const grainId = `${surfaceId}-grain`
   const primaryId = `${surfaceId}-primary`
   const secondaryId = `${surfaceId}-secondary`
-  return <>
+  return (
     <defs>
-      <clipPath id={clipId}><use href={`#${surfaceId}`}/></clipPath>
+      <clipPath id={`${surfaceId}-clip`}><use href={`#${surfaceId}`}/></clipPath>
       {/* Fine, curved grain is part of the surface, independent of the reflected color. */}
       <pattern id={grainId} width="61" height="23" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
         <rect width="61" height="23" fill="white" opacity=".70"/>
@@ -191,8 +189,8 @@ function FoilReflection({ surfaceId }: { surfaceId: string }) {
           <path d="M-7 9Q14 13 32 7T67 7M-5 13Q14 17 30 11T67 10M-4 22Q14 24 31 19T65 18" opacity=".48" strokeWidth=".8"/>
         </g>
       </pattern>
-      <mask id={maskId} x="0" y="0" width="300" height="160" maskUnits="userSpaceOnUse" style={{ maskType: 'alpha' }}>
-        <rect width="300" height="160" clipPath={`url(#${clipId})`} fill={`url(#${grainId})`}/>
+      <mask id={`${surfaceId}-mask`} x="0" y="0" width="300" height="160" maskUnits="userSpaceOnUse" style={{ maskType: 'alpha' }}>
+        <rect width="300" height="160" fill={`url(#${grainId})`}/>
       </mask>
       {/* Bright specular cores fall off into softer colored reflections. */}
       <radialGradient id={primaryId}>
@@ -210,23 +208,29 @@ function FoilReflection({ surfaceId }: { surfaceId: string }) {
         <stop offset=".82" stopColor="var(--foil-split-fringe, var(--foil-split))" stopOpacity=".34"/>
         <stop offset="1" stopColor="var(--foil-split-fringe, var(--foil-split))" stopOpacity="0"/>
       </radialGradient>
-    </defs>
-    <g className="specimen-foil" mask={`url(#${maskId})`}>
-      <g className="specimen-foil-angle">
+      <g id={`${surfaceId}-angle-a`}>
         <ellipse cx="106" cy="68" rx="99" ry="56" transform="rotate(-31 106 68)" fill={`url(#${primaryId})`}/>
         <ellipse cx="202" cy="105" rx="92" ry="50" transform="rotate(-14 202 105)" fill={`url(#${secondaryId})`}/>
       </g>
-      <g className="specimen-foil-angle">
+      <g id={`${surfaceId}-angle-b`}>
         <ellipse cx="100" cy="102" rx="95" ry="48" transform="rotate(18 100 102)" fill={`url(#${secondaryId})`}/>
         <ellipse cx="213" cy="69" rx="100" ry="61" transform="rotate(-30 213 69)" fill={`url(#${primaryId})`}/>
       </g>
-    </g>
-  </>
+    </defs>
+  )
 }
 
-function SpecimenArt({ id, foil }: { id: SpeciesId; foil: boolean }) {
+function FoilReflection({ surfaceId, facets = false }: { surfaceId: string; facets?: boolean }) {
+  return (
+    <g className="specimen-foil" mask={`url(#${surfaceId}-mask)`} clipPath={facets ? `url(#${surfaceId}-clip)` : undefined}>
+      <use className="specimen-foil-angle" href={`#${surfaceId}-angle-a`}/>
+      <use className="specimen-foil-angle" href={`#${surfaceId}-angle-b`}/>
+    </g>
+  )
+}
+
+function SpecimenArt({ id, foilSurfaceId }: { id: SpeciesId; foilSurfaceId?: string }) {
   const artId = useId()
-  const foilSurfaceId = foil ? `${artId}-foil-surface` : undefined
   const Illustration = illustrations[id]
   return (
     <svg viewBox="0 0 300 160" aria-hidden="true" className="specimen-art size-auto">
@@ -244,7 +248,10 @@ function SpecimenArt({ id, foil }: { id: SpeciesId; foil: boolean }) {
       </g>
       <ellipse cx="151" cy="146" rx="82" ry="8" fill="#121310" opacity=".52"/>
       <Illustration foilSurfaceId={foilSurfaceId}/>
-      {foilSurfaceId && <FoilReflection surfaceId={foilSurfaceId}/>}
+      {foilSurfaceId && <>
+        <FoilDefinitions surfaceId={foilSurfaceId}/>
+        <FoilReflection surfaceId={foilSurfaceId} facets/>
+      </>}
     </svg>
   )
 }
@@ -252,9 +259,16 @@ function SpecimenArt({ id, foil }: { id: SpeciesId; foil: boolean }) {
 export function SpecimenPortrait({ id, foil = false, children }: {
   id: SpeciesId; foil?: boolean; children?: React.ReactNode
 }) {
+  const portraitId = useId()
   const { rarity, tone } = species[id]
+  const foilSurfaceId = foil && rarity !== 'Common' ? `${portraitId}-foil-surface` : undefined
   return <span className={`specimen-portrait tone-${tone}`} data-rarity={rarity}>
-    <SpecimenArt id={id} foil={foil && rarity !== 'Common'}/>
+    <SpecimenArt id={id} foilSurfaceId={foilSurfaceId}/>
+    {foilSurfaceId && (
+      <svg className="specimen-portrait-foil" viewBox="0 0 300 160" preserveAspectRatio="none" aria-hidden="true">
+        <FoilReflection surfaceId={foilSurfaceId}/>
+      </svg>
+    )}
     {children}
   </span>
 }
