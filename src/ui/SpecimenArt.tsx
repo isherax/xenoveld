@@ -2,11 +2,13 @@ import { useId } from 'react'
 import { species } from '../content/vespera'
 import type { SpeciesId } from '../content/vespera'
 
-function Emberhorn() {
+type IllustrationProps = { foilSurfaceId?: string }
+
+function Emberhorn({ foilSurfaceId }: IllustrationProps) {
   return <>
     <path fill="#34251d" d="m43 129 20-30 30-10 22-21 45-7 32 9 23 22 17-8 9 10-5 20-20 12-29 1-7 19-16 5-13-3-7-26-22 8-11 20-20 2-7-9 5-26-17-1-16 16Z"/>
     <path fill="#9d4f32" d="m55 112 32-19 20 2 17-24 34-7 16 22-19 19-29 3-24 11-27-10-25 16Zm94 10 12-15 17-2 12 13-13 12-3 15-12 2Zm-52-6 19 6-10 22-15 3-5-7Z"/>
-    <path fill="#c7784b" d="m120 72 22-17 19-2 15 13-12 19-27 4-16-5Zm49 17 20-17 23 17 0 16-16 11-23-11Zm-80 8 15-13 21 3-3 15-20 10Z"/>
+    <path id={foilSurfaceId} fill="#c7784b" d="m120 72 22-17 19-2 15 13-12 19-27 4-16-5Zm49 17 20-17 23 17 0 16-16 11-23-11Zm-80 8 15-13 21 3-3 15-20 10Z"/>
     <path fill="#e69f61" d="m134 63 18-7 11 8-18 6-17 12Zm49 24 11-10 15 14-7 1-8-6Zm-87 9 11-7 9 3-13 5Z"/>
     <path fill="#e9b470" d="m208 96 10-13 4-15 6 6 3 12-9 18Zm13 13 14-9 10-16 5 1-2 14-13 15Zm-63-47 10-16 2-12 7 11-1 16-9 11Zm-28 4 3-14 8-9 1 11-5 12Z"/>
     <path fill="#593021" d="m190 109 23-6 10 8-8 12-16 1-11-7Zm-82-9 9 4-11 7-16 2Zm39-11 17-4-7 13-18 6Z"/>
@@ -15,10 +17,10 @@ function Emberhorn() {
   </>
 }
 
-function Riftwing() {
+function Riftwing({ foilSurfaceId }: IllustrationProps) {
   return <>
     <path fill="#204742" d="m139 92-24-26-56-26-34 2 15 14 31 16 12 19 40 14-31 16-6 25 19-11 28-7 13-20 18 2 20 17 28 3 19 15-8-24-30-19 30-11 19-28 29-19-33-2-54 21-27 27-9-5Z"/>
-    <path fill="#42877a" d="m135 92-24-23-48-20-26-4 18 11 27 14 10 13 35 17Zm44 1 25-27 42-16 22-5-23 15-15 18-16 12-28 10Zm-46 17-34 13-7 15 12-9 22-4Zm53-1 29 15 10 13 0-12-17-12Z"/>
+    <path id={foilSurfaceId} fill="#42877a" d="m135 92-24-23-48-20-26-4 18 11 27 14 10 13 35 17Zm44 1 25-27 42-16 22-5-23 15-15 18-16 12-28 10Zm-46 17-34 13-7 15 12-9 22-4Zm53-1 29 15 10 13 0-12-17-12Z"/>
     <path fill="#70b8a0" d="m42 45 52 13 21 15 17 18-36-20-20-11Zm225-1-48 18-34 27 22-24 37-15ZM87 75l40 23-27-11Zm140 4-34 19 28-10Z"/>
     <path d="m68 54 28 14 11 17m122-26-24 15-6 12m-84 30-14 9m109 0-17-10" stroke="#b4e5bb" strokeWidth="1.2" fill="none"/>
     <path fill="#244943" d="m147 85 12-11 13 5 10 11-12 15-8 22-7 23-6-5 1-21-9-23Z"/>
@@ -28,12 +30,12 @@ function Riftwing() {
   </>
 }
 
-function Sporeveil() {
+function Sporeveil({ foilSurfaceId }: IllustrationProps) {
   return <>
     <path d="M142 87c1 24-1 31-20 37l-26 13m61-51 9 29 23 12 27 3m-56-40-7 33 11 26m-27-51-14 12-42 6-13 11m111-29 18 14 36 4 12 9" fill="none" stroke="#62507d" strokeWidth="8" strokeLinecap="round"/>
     <path d="M142 83c2 24-5 29-19 36l-27 14m61-53 10 31 24 13 24 3m-55-39-5 34 9 24m-26-51-17 13-39 5-12 10m109-28 19 15 34 3 12 9" fill="none" stroke="#9a7cb0" strokeWidth="2.5" strokeLinecap="round"/>
     <path fill="#4a385e" d="M76 84c15-26 51-49 77-49 31-2 66 16 83 46-17 4-24 14-44 13-15-1-23 8-39 7-20 0-24-9-45-8-13 0-23-4-32-9Z"/>
-    <path fill="#9e70aa" d="M76 82c13-23 48-49 77-48 31-1 68 20 83 46-16-4-27-1-44-1-16 0-29 10-47 6-21-5-43-4-69-3Z"/>
+    <path id={foilSurfaceId} fill="#9e70aa" d="M76 82c13-23 48-49 77-48 31-1 68 20 83 46-16-4-27-1-44-1-16 0-29 10-47 6-21-5-43-4-69-3Z"/>
     <path fill="#bc8abf" d="M98 66c14-13 35-27 56-27 19 0 41 8 57 21-26-12-38-10-51-10-19 1-39 6-62 16Z"/>
     <path fill="#dfb3d3" d="m149 47 7-3 9 3-4 3-13 2Zm-27 12 5-5 10-1-1 4-7 4Zm63-2 6-1 8 3-1 3-9-1Zm-78 12 6-5 7 1-3 4-8 2Zm92 3 8-3 9 4-3 3-11-1Zm-52-2 9-6 11 4-1 4-12 1Z"/>
     <path fill="none" stroke="#bd9bc2" strokeWidth="1.5" d="M88 84q29 1 64 11T225 84m-115 0 25 9m33-3 20-8m-38 7 16 9"/>
@@ -115,10 +117,10 @@ function Silkmender() {
   </>
 }
 
-function Monolith() {
+function Monolith({ foilSurfaceId }: IllustrationProps) {
   return <>
     <path fill="#392923" d="m43 134 14-37 23-15 15-39 28-16 30 9 20-19 28 11 12 41 23 9 17 23-4 23-20 8-16-13-16 7-4 18-23 2-8-24-20-2-8 27-27-1-4-30-14 3-10 23-26 1Z"/>
-    <path fill="#935036" d="m72 92 19-14 11-34 21-12 24 11-8 42-32 13-4 9-39 15Zm71-6 11-39 20-24 24 9 12 39-18 24-29 18-24-7Zm57 11 16-21 23 9 11 17-8 17-20 3-12-10-20 3Z"/>
+    <path id={foilSurfaceId} fill="#935036" d="m72 92 19-14 11-34 21-12 24 11-8 42-32 13-4 9-39 15Zm71-6 11-39 20-24 24 9 12 39-18 24-29 18-24-7Zm57 11 16-21 23 9 11 17-8 17-20 3-12-10-20 3Z"/>
     <path fill="#bf7a4e" d="m101 51 22-14 16 7-15 14-23 19Zm58-4 17-21 19 8-6 21-23 30-20 11Zm54 40 9-5 15 6 7 12-16 4-19-5Z"/>
     <path fill="#dd9b62" d="m108 51 14-11 10 5-13 6-15 12Zm58-8 12-14 12 5-10 5-16 16Zm47 54 12-5 13 6-14 4Z"/>
     <path fill="#75432e" d="m48 134 19-10 23-5-10 23-24 1Zm63-19 11-9 18 2-7 33-20 1Zm53 7 17-15 16 10-7 24-17 1Z"/>
@@ -127,10 +129,10 @@ function Monolith() {
   </>
 }
 
-function Glasslance() {
+function Glasslance({ foilSurfaceId }: IllustrationProps) {
   return <>
     <path fill="#204039" d="m131 96-33-10-46-36-16-25 37 10 48 30 25 25 22-14 17-6 2 11-12 20-19 13 4 12-14 20-5-15-7-11-29 7-52 4-22-10 39-16 40-6Zm45-12 16-23 32-25 37-13-13 24-39 29-20 11 16-3 40 5 23 15-32 5-38-4-26-9Z"/>
-    <path fill="#467e6d" d="m43 30 55 25 40 38-42-19Zm-3 91 45-15 47-5-26 13-45 12Zm149-45 33-33 31-15-25 30-25 15Zm12 13 42 5 15 9-36-1-31-9Z"/>
+    <path id={foilSurfaceId} fill="#467e6d" d="m43 30 55 25 40 38-42-19Zm-3 91 45-15 47-5-26 13-45 12Zm149-45 33-33 31-15-25 30-25 15Zm12 13 42 5 15 9-36-1-31-9Z"/>
     <path fill="#77b49c" d="m49 34 45 21 29 24-35-20Zm10 87 52-14-23 10-29 7ZM248 33l-19 21-25 15 19-17Zm-29 60 24 4 10 5-27-3Z"/>
     <path fill="#356452" d="m136 100 15-11 12-10 20-7 0 10-12 16-18 12-6 19-2 14-7-21Z"/>
     <path fill="#a2cbb0" d="m141 101 14-9 12-12 11-4-10 13-16 9-7 12Zm1 16 8-7-5 20Z"/>
@@ -139,11 +141,11 @@ function Glasslance() {
   </>
 }
 
-function Crownloom() {
+function Crownloom({ foilSurfaceId }: IllustrationProps) {
   return <>
     <path fill="none" stroke="#574064" strokeWidth="8" strokeLinecap="round" d="M146 82q-6 35-29 44l-36 11m60-58q3 48 2 60l-10 9m26-63q9 21 24 32l34 19m-51-53q-2 26 21 46l6 17m-79-59q-11 26-40 28l-18 10m129-41q14 27 36 25l23 10"/>
     <path fill="#53405e" d="M88 83 66 44l22 10 28 18 4-43 24 18 11-29 15 26 25-18-2 44 47-25-19 38-30 20-36 9-40-10Z"/>
-    <path fill="#a170a3" d="m72 49 23 12 23 20 5-45 21 18 11-29 14 27 22-18-2 46 44-27-19 31-36 16-31 5-39-12-17-11Z"/>
+    <path id={foilSurfaceId} fill="#a170a3" d="m72 49 23 12 23 20 5-45 21 18 11-29 14 27 22-18-2 46 44-27-19 31-36 16-31 5-39-12-17-11Z"/>
     <path fill="#c994bc" d="m78 54 16 14 23 20-17-8-13-12Zm49-12 17 19 5 27-16-14Zm28-13 11 31-12 31 1-29Zm33 11-6 34-17 16 13-22Zm38 20-16 18-26 13 25-20Z"/>
     <path fill="#663f70" d="M113 88q38 15 79-2-10 17-41 19-23-3-38-17Z"/>
     <path fill="#f0bdd6" d="m137 94 9 2-3 4-6-2Zm23 3 8-2-2 5-7 1Z"/>
@@ -152,10 +154,10 @@ function Crownloom() {
   </>
 }
 
-function Sunvault() {
+function Sunvault({ foilSurfaceId }: IllustrationProps) {
   return <>
     <path fill="#3c2a23" d="m29 115 34-17 33-14 11-27 21-14 6-16 19 10 16-11 24 15 13 22 17-11 11 4 13-16 10 5-7 18 17 10-9 22-27 10-23-8-16 10-18 25-32 10-8-5 20-12 11-20-26-5-27 24-37 14-7-7 29-19 8-16-20 1-28 15-28 3Z"/>
-    <path fill="#9e593a" d="m65 103 34-16 13-27 28-14 30-15 18 13 15 22-16 23-25 11-27-4-26 20-31 16 17-17 8-17-24 0Zm142-31 19-16 12 4 8-11 3 12 12 13-8 15-23 9-22-9Z"/>
+    <path id={foilSurfaceId} fill="#9e593a" d="m65 103 34-16 13-27 28-14 30-15 18 13 15 22-16 23-25 11-27-4-26 20-31 16 17-17 8-17-24 0Zm142-31 19-16 12 4 8-11 3 12 12 13-8 15-23 9-22-9Z"/>
     <path fill="#c88656" d="m110 67 22-17 20-11 15-4 14 9-19 18-21 7-20 15-20 3Zm40 12 26-21 16-8 9 15-13 18-23 10-22-1Zm62 0 16-18 15 7 11 8-6 10-16 3Z"/>
     <path fill="#e1ab6b" d="m117 65 34-23 13-3-14 10-15 6-19 19Zm39 17 20-15 18-11-8 14-16 8-14 11Zm55 1 11-14 12-4-7 7-5 11Z"/>
     <path fill="#ba7249" d="m163 103 17-7 19-11 7 8-23 18-15 21-25 9-3-4 20-11 9-16Z"/>
@@ -170,38 +172,72 @@ const illustrations = {
   cinderjaw: Cinderjaw, needlewing: Needlewing, duskcap: Duskcap,
   cairnback: Cairnback, glinttail: Glinttail, silkmender: Silkmender,
   monolith: Monolith, glasslance: Glasslance, crownloom: Crownloom, sunvault: Sunvault,
-} satisfies Record<SpeciesId, () => React.JSX.Element>
+} satisfies Record<SpeciesId, (props: IllustrationProps) => React.JSX.Element>
 
-export function SpecimenArt({ id }: { id: SpeciesId }) {
-  const maskId = useId()
+function FoilReflection({ surfaceId }: { surfaceId: string }) {
+  const maskId = `${surfaceId}-mask`
+  const spectrumId = `${surfaceId}-spectrum`
+  return <>
+    <defs>
+      <mask id={maskId} x="0" y="0" width="300" height="160" maskUnits="userSpaceOnUse" style={{ maskType: 'alpha' }}>
+        <use href={`#${surfaceId}`}/>
+      </mask>
+      {/* Unequal gaps and sharp color changes break up the reflection into diffracted streaks. */}
+      <linearGradient id={spectrumId} x2="108" gradientUnits="userSpaceOnUse" gradientTransform="rotate(32)" spreadMethod="repeat">
+        <stop offset="0" stopColor="var(--foil-split)" stopOpacity="0"/>
+        <stop offset=".14" stopColor="var(--foil-split)" stopOpacity=".5"/>
+        <stop offset=".18" stopColor="var(--foil-main)" stopOpacity=".84"/>
+        <stop offset=".195" stopColor="var(--foil-peak)"/>
+        <stop offset=".215" stopColor="var(--foil-main)" stopOpacity=".68"/>
+        <stop offset=".27" stopColor="var(--foil-main)" stopOpacity="0"/>
+        <stop offset=".29" stopColor="var(--foil-split)" stopOpacity=".48"/>
+        <stop offset=".305" stopColor="var(--foil-peak)" stopOpacity=".82"/>
+        <stop offset=".348" stopColor="var(--foil-split)" stopOpacity="0"/>
+        <stop offset=".63" stopColor="var(--foil-main)" stopOpacity="0"/>
+        <stop offset=".69" stopColor="var(--foil-main)" stopOpacity=".46"/>
+        <stop offset=".71" stopColor="var(--foil-peak)" stopOpacity=".72"/>
+        <stop offset=".755" stopColor="var(--foil-split)" stopOpacity=".55"/>
+        <stop offset=".84" stopColor="var(--foil-split)" stopOpacity="0"/>
+        <stop offset="1" stopColor="var(--foil-split)" stopOpacity="0"/>
+      </linearGradient>
+    </defs>
+    <g mask={`url(#${maskId})`}>
+      <rect className="specimen-foil" x="-24" y="0" width="348" height="160" fill={`url(#${spectrumId})`}/>
+    </g>
+  </>
+}
+
+function SpecimenArt({ id, foil }: { id: SpeciesId; foil: boolean }) {
+  const artId = useId()
+  const foilSurfaceId = foil ? `${artId}-foil-surface` : undefined
   const Illustration = illustrations[id]
   return (
     <svg viewBox="0 0 300 160" aria-hidden="true" className="specimen-art size-auto">
       <defs>
-        <radialGradient id={maskId}>
+        <radialGradient id={artId}>
           <stop offset="0" stopColor="white"/>
           <stop offset="1" stopColor="white" stopOpacity="0"/>
         </radialGradient>
       </defs>
-      <ellipse cx="150" cy="89" rx="145" ry="81" fill={`url(#${maskId})`} opacity=".035"/>
+      <ellipse cx="150" cy="89" rx="145" ry="81" fill={`url(#${artId})`} opacity=".035"/>
       <g fill="none" stroke="currentColor" opacity=".17" strokeWidth=".7">
         <circle cx="150" cy="81" r="62" strokeDasharray="2 4"/>
         <circle cx="150" cy="81" r="52"/>
         <path d="M150 12v15m0 108v14M76 81h17m113 0h17M14 24V10h14m244 0h14v14M14 135v14h14m244 0h14v-14"/>
       </g>
       <ellipse cx="151" cy="146" rx="82" ry="8" fill="#121310" opacity=".52"/>
-      <Illustration/>
+      <Illustration foilSurfaceId={foilSurfaceId}/>
+      {foilSurfaceId && <FoilReflection surfaceId={foilSurfaceId}/>}
     </svg>
   )
 }
 
-export function SpecimenPortrait({ id, foilDetail = false, children }: {
-  id: SpeciesId; foilDetail?: boolean; children?: React.ReactNode
+export function SpecimenPortrait({ id, foil = false, children }: {
+  id: SpeciesId; foil?: boolean; children?: React.ReactNode
 }) {
   const { rarity, tone } = species[id]
   return <span className={`specimen-portrait tone-${tone}`} data-rarity={rarity}>
-    <SpecimenArt id={id} />
-    {foilDetail && rarity !== 'Common' && <span className="specimen-foil" aria-hidden="true"/>}
+    <SpecimenArt id={id} foil={foil && rarity !== 'Common'}/>
     {children}
   </span>
 }
