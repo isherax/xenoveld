@@ -84,42 +84,36 @@ button, select { cursor: pointer; }
 .specimen-portrait::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .20; background: repeating-linear-gradient(0deg, #05070438 0 1px, transparent 1px 4px); }
 [data-rarity=Common] { --rarity-ink: #c9cbbb; --rarity-edge: #53584a; --rarity-bg: #252820; }
 [data-rarity=Rare] {
-  --rarity-ink: #bde9f5; --rarity-edge: #527d92; --rarity-bg: #1c3038;
-  --finish: repeating-linear-gradient(128deg, #bce7ff13 0 1px, transparent 1px 5px),
-    linear-gradient(131deg, #16314f5c 12%, #5797ba48 33%, #c2f0f15e 47%, #5b86b640 55%, #1a2a4438 70%);
-  --sheen: linear-gradient(120deg, transparent 36%, #78aed12e 43%, #c9f3ff70 50%, #a4d5fb32 53%, transparent 62%);
-  --sweep-duration: 5.5s;
+  --rarity-ink: #e3e7ed; --rarity-edge: #858e97; --rarity-bg: #2b3036;
+  --foil-glint: #e6edf7;
+  --sweep-duration: 7.6s; --sweep-delay: -1.6s;
 }
 [data-rarity=Epic] {
-  --rarity-ink: #f5c2fa; --rarity-edge: #8d5fa4; --rarity-bg: #382439;
-  --finish: repeating-linear-gradient(45deg, #f8caff16 0 1px, transparent 1px 10px),
-    repeating-linear-gradient(-45deg, #81c6fa18 0 1px, transparent 1px 10px),
-    linear-gradient(142deg, #526bbc72 9%, #3b2a7a4d 29%, #aa52bc83 48%, #bd6c9365 60%, #455b9363 78%);
-  --sheen: linear-gradient(135deg, transparent 28%, #4aa9ff38 39%, #b689ff77 46%, #fab9f277 51%, #83e9ee50 57%, transparent 69%);
-  --sweep-duration: 5.9s;
+  --rarity-ink: #ffe2a1; --rarity-edge: #a58950; --rarity-bg: #3a2c17;
+  --foil-glint: #ffda7c;
+  --sweep-duration: 8.3s; --sweep-delay: -2.9s;
 }
 [data-rarity=Legendary] {
-  --rarity-ink: #ffe4a0; --rarity-edge: #ab8952; --rarity-bg: #42311e;
-  --finish: repeating-conic-gradient(from 25deg at 50% 50%, #fff2bd20 0deg 30deg, transparent 30deg 85deg, #e1aa7a26 85deg 130deg, transparent 130deg 180deg) 50% 50% / 38px 38px,
-    linear-gradient(127deg, #45376450 8%, #a6693b80 26%, #ffe1a17f 47%, #af79586b 57%, #718e804f 77%, #44315e60 90%);
-  --sheen: linear-gradient(124deg, transparent 25%, #ee846b47 35%, #f9bc6470 42%, #fff0c1a8 49%, #ffdc7477 54%, #8cf7d060 60%, #97a0f833 67%, transparent 73%);
-  --sweep-duration: 6.2s;
+  --rarity-ink: #ffc7c6; --rarity-edge: #aa575b; --rarity-bg: #421f24;
+  --foil-glint: #ff828c;
+  --sweep-duration: 9s; --sweep-delay: -.6s;
 }
 .specimen-portrait:has(.specimen-sheen)::before {
-  content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  background: var(--finish);
+  content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none;
   box-shadow: inset 0 0 0 1px var(--rarity-edge);
 }
 .specimen-sheen {
-  position: absolute; z-index: 1; inset: 0; pointer-events: none; mix-blend-mode: screen;
-  background: var(--sheen); opacity: .32;
+  /* Foil passes above the illustration but below the labels. */
+  position: absolute; z-index: 1; inset: 0 auto 0 0; width: 38%; pointer-events: none;
+  background: linear-gradient(113deg, transparent 12%, var(--foil-glint) 48%, transparent 83%);
+  opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .candidate:is(.selected, :hover, :focus-within) .specimen-sheen { animation: specimen-shimmer var(--sweep-duration) ease-in-out infinite; }
+  .candidate .specimen-sheen { animation: specimen-shimmer var(--sweep-duration) linear var(--sweep-delay) infinite; }
   @keyframes specimen-shimmer {
-    0% { transform: translateX(-82%); opacity: 0; }
-    20% { opacity: .78; }
-    46%, 100% { transform: translateX(82%); opacity: 0; }
+    0% { transform: translateX(-100%); opacity: 0; }
+    18%, 50% { opacity: .14; }
+    68%, 100% { transform: translateX(265%); opacity: 0; }
   }
 }
 .candidate .specimen-portrait { min-height: 159px; height: clamp(159px, 13.2vw, 190px); }
