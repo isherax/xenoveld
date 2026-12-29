@@ -85,15 +85,17 @@ button, select { cursor: pointer; }
 [data-rarity=Common] { --rarity-ink: #c9cbbb; --rarity-edge: #53584a; --rarity-bg: #252820; }
 [data-rarity=Rare] {
   --rarity-ink: #e3e7ed; --rarity-edge: #858e97; --rarity-bg: #2b3036;
-  --foil-main: #cbe8ff; --foil-split: #9095f4; --foil-peak: #f7fdff; --foil-period: 4.4s;
+  --foil-main: #d7e8f4; --foil-split: #a7ade3; --foil-peak: #f9fdff; --foil-period: 4.4s;
 }
 [data-rarity=Epic] {
   --rarity-ink: #ffe2a1; --rarity-edge: #a58950; --rarity-bg: #3a2c17;
-  --foil-main: #ffda61; --foil-split: #f49248; --foil-peak: #fff6c1; --foil-period: 4.8s;
+  --foil-main: #ffda61; --foil-split: #f49248; --foil-peak: #fff9dc; --foil-period: 4.8s;
 }
 [data-rarity=Legendary] {
-  --rarity-ink: #ffc7c6; --rarity-edge: #aa575b; --rarity-bg: #421f24;
-  --foil-main: #ff655b; --foil-split: #ed487e; --foil-peak: #ffe3c3; --foil-period: 5.2s;
+  --rarity-ink: #f0dfef; --rarity-edge: #966eac; --rarity-bg: #33253e;
+  --foil-peak: #fcffff; --foil-period: 5.2s;
+  --foil-inner: #ffdc61; --foil-main: #ff4989; --foil-fringe: #c96aff;
+  --foil-split-inner: #56ffd1; --foil-split: #39cbff; --foil-split-fringe: #786cff;
 }
 .specimen-foil { pointer-events: none; }
 .specimen-foil-angle { opacity: .64; }

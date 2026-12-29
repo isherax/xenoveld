@@ -185,27 +185,30 @@ function FoilReflection({ surfaceId }: { surfaceId: string }) {
       <clipPath id={clipId}><use href={`#${surfaceId}`}/></clipPath>
       {/* Fine, curved grain is part of the surface, independent of the reflected color. */}
       <pattern id={grainId} width="61" height="23" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
-        <rect width="61" height="23" fill="white" opacity=".66"/>
+        <rect width="61" height="23" fill="white" opacity=".70"/>
         <g fill="none" stroke="white" strokeLinecap="round">
-          <path d="M-5 5Q15 7 28 3T65 2M-4 17Q18 19 34 14T65 13" opacity=".66" strokeWidth="1.15"/>
-          <path d="M-7 9Q14 13 32 7T67 7M-5 13Q14 17 30 11T67 10M-4 22Q14 24 31 19T65 18" opacity=".44" strokeWidth=".8"/>
+          <path d="M-5 5Q15 7 28 3T65 2M-4 17Q18 19 34 14T65 13" opacity=".72" strokeWidth="1.15"/>
+          <path d="M-7 9Q14 13 32 7T67 7M-5 13Q14 17 30 11T67 10M-4 22Q14 24 31 19T65 18" opacity=".48" strokeWidth=".8"/>
         </g>
       </pattern>
       <mask id={maskId} x="0" y="0" width="300" height="160" maskUnits="userSpaceOnUse" style={{ maskType: 'alpha' }}>
         <rect width="300" height="160" clipPath={`url(#${clipId})`} fill={`url(#${grainId})`}/>
       </mask>
+      {/* Bright specular cores fall off into softer colored reflections. */}
       <radialGradient id={primaryId}>
         <stop offset="0" stopColor="var(--foil-peak)"/>
-        <stop offset=".32" stopColor="var(--foil-main)" stopOpacity=".94"/>
-        <stop offset=".57" stopColor="var(--foil-main)" stopOpacity=".78"/>
-        <stop offset=".83" stopColor="var(--foil-main)" stopOpacity=".29"/>
-        <stop offset="1" stopColor="var(--foil-main)" stopOpacity="0"/>
+        <stop offset=".16" stopColor="var(--foil-peak)"/>
+        <stop offset=".37" stopColor="var(--foil-inner, var(--foil-main))" stopOpacity=".97"/>
+        <stop offset=".60" stopColor="var(--foil-main)" stopOpacity=".88"/>
+        <stop offset=".82" stopColor="var(--foil-fringe, var(--foil-main))" stopOpacity=".41"/>
+        <stop offset="1" stopColor="var(--foil-fringe, var(--foil-main))" stopOpacity="0"/>
       </radialGradient>
       <radialGradient id={secondaryId}>
-        <stop offset="0" stopColor="var(--foil-split)" stopOpacity=".91"/>
-        <stop offset=".43" stopColor="var(--foil-split)" stopOpacity=".74"/>
-        <stop offset=".8" stopColor="var(--foil-split)" stopOpacity=".23"/>
-        <stop offset="1" stopColor="var(--foil-split)" stopOpacity="0"/>
+        <stop offset="0" stopColor="var(--foil-peak)" stopOpacity=".96"/>
+        <stop offset=".30" stopColor="var(--foil-split-inner, var(--foil-split))" stopOpacity=".89"/>
+        <stop offset=".54" stopColor="var(--foil-split)" stopOpacity=".82"/>
+        <stop offset=".82" stopColor="var(--foil-split-fringe, var(--foil-split))" stopOpacity=".34"/>
+        <stop offset="1" stopColor="var(--foil-split-fringe, var(--foil-split))" stopOpacity="0"/>
       </radialGradient>
     </defs>
     <g className="specimen-foil" mask={`url(#${maskId})`}>
