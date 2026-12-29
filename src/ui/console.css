@@ -99,19 +99,45 @@ button, select { cursor: pointer; }
   content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none;
   box-shadow: inset 0 0 0 1px var(--rarity-edge);
 }
-.specimen-reflection { display: none; }
+.specimen-foil {
+  position: absolute; z-index: -1; inset: 1px; pointer-events: none;
+  --rim: clamp(5px, .75vw, 9px);
+  --bevel-light: color-mix(in srgb, var(--foil-light) 75%, white);
+  --bevel-base: color-mix(in srgb, var(--foil-light) 40%, transparent);
+  --bevel-bright: color-mix(in srgb, var(--foil-light) 65%, transparent);
+}
+.specimen-foil::before, .specimen-foil::after {
+  content: ''; position: absolute; inset: 0;
+  /* The grain and narrow bright edges are fixed; only their reflection intensity changes. */
+  background:
+    var(--edge-light),
+    repeating-linear-gradient(133deg, #12151058 0 1px, transparent 1px 4px),
+    linear-gradient(117deg, var(--bevel-base) 12%, var(--bevel-bright) 36%, var(--bevel-base) 65%, var(--bevel-bright) 87%);
+}
+.specimen-foil::before {
+  --edge-light: linear-gradient(90deg, transparent 3%, var(--bevel-light) 23%, transparent 74%) top / 100% 1px no-repeat,
+    linear-gradient(transparent 8%, var(--bevel-light) 43%, transparent 89%) left / 1px 100% no-repeat;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--rim)) var(--rim), var(--rim) var(--rim), var(--rim) calc(100% - var(--rim)), 0 100%);
+  opacity: .58;
+}
+.specimen-foil::after {
+  --edge-light: linear-gradient(90deg, transparent 15%, var(--bevel-light) 74%, transparent 96%) bottom / 100% 1px no-repeat,
+    linear-gradient(transparent 10%, var(--bevel-light) 62%, transparent 93%) right / 1px 100% no-repeat;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%, var(--rim) calc(100% - var(--rim)), calc(100% - var(--rim)) calc(100% - var(--rim)), calc(100% - var(--rim)) var(--rim));
+  opacity: .32;
+}
 @media (prefers-reduced-motion: no-preference) {
   .candidate:nth-of-type(2) { --foil-phase: -2.4s; }
   .candidate:nth-of-type(3) { --foil-phase: -4.1s; }
-  .specimen-reflection {
-    /* Rock the reflection in place; the art, its type backdrop, and the labels do not tilt. */
-    display: block; position: absolute; z-index: 1; inset: -20%; pointer-events: none;
-    background: radial-gradient(ellipse 52% 38% at 43% 43%, var(--foil-light), transparent 84%);
-    animation: specimen-reflect var(--foil-period) ease-in-out var(--foil-phase, -.7s) infinite;
+  .specimen-foil::before, .specimen-foil::after {
+    animation: specimen-polish var(--foil-period) ease-in-out var(--foil-phase, -.7s) infinite;
   }
-  @keyframes specimen-reflect {
-    0%, 100% { transform: perspective(580px) rotateZ(-11deg) rotateY(-12deg) rotateX(7deg); opacity: .035; }
-    50% { transform: perspective(580px) rotateZ(13deg) rotateY(12deg) rotateX(-8deg); opacity: .21; }
+  .specimen-foil::after {
+    animation-delay: calc(var(--foil-phase, -.7s) - var(--foil-period) / 2);
+  }
+  @keyframes specimen-polish {
+    0%, 100% { opacity: .20; }
+    50% { opacity: .82; }
   }
 }
 .candidate .specimen-portrait { min-height: 159px; height: clamp(159px, 13.2vw, 190px); }

@@ -60,7 +60,7 @@ function Candidate({ creature, index, checked, onSelect }: {
   return (
     <label className={`candidate tone-${profile.tone}${checked ? ' selected' : ''}`}>
       <input className="sr-only" type="radio" name="candidate" checked={checked} onChange={onSelect} aria-label={`${profile.name}, ${profile.rarity} ${profile.role}`} />
-      <SpecimenPortrait id={creature.species} reflect>
+      <SpecimenPortrait id={creature.species} foilDetail>
         <span className="portrait-caption"><span>SPECIMEN / 0{index + 1}</span><span className="selection-mark">{checked && <Check size={13} strokeWidth={2.8} />}</span></span>
         <span className="portrait-coordinate" aria-hidden="true">⌖ &nbsp; VPS–0{index + 1}</span>
       </SpecimenPortrait>
