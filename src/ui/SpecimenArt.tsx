@@ -263,12 +263,12 @@ export function SpecimenPortrait({ id, foil = false, children }: {
   const { rarity, tone } = species[id]
   const foilSurfaceId = foil && rarity !== 'Common' ? `${portraitId}-foil-surface` : undefined
   return <span className={`specimen-portrait tone-${tone}`} data-rarity={rarity}>
-    <SpecimenArt id={id} foilSurfaceId={foilSurfaceId}/>
     {foilSurfaceId && (
-      <svg className="specimen-portrait-foil" viewBox="0 0 300 160" preserveAspectRatio="none" aria-hidden="true">
+      <svg className="specimen-grid-foil" viewBox="0 0 300 160" preserveAspectRatio="none" aria-hidden="true">
         <FoilReflection surfaceId={foilSurfaceId}/>
       </svg>
     )}
+    <SpecimenArt id={id} foilSurfaceId={foilSurfaceId}/>
     {children}
   </span>
 }
