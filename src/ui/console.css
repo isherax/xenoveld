@@ -62,7 +62,7 @@ button, select { cursor: pointer; }
 .mission-progress li[data-state=done] > span { color: var(--acid); }
 .operations-board { border: 1px solid var(--edge); outline: none; padding: 23px; background: var(--surface); }
 .section-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 19px; }
-.section-title .eyebrow, .encounter-panel .eyebrow, .battle-log .eyebrow { color: var(--acid); }
+.section-title .eyebrow, .encounter-panel .eyebrow { color: var(--acid); }
 .section-title h2 { font-size: clamp(32px, 4vw, 46px); line-height: 1; margin: 4px 0 5px; }
 .section-title p { color: var(--low); font-size: 13px; }
 .section-badge { display: inline-flex; gap: 7px; align-items: center; align-self: start; border: 1px solid var(--edge); background: #191c15; color: var(--low); padding: 7px 9px; white-space: nowrap; font: 10px var(--mono); }
@@ -82,13 +82,48 @@ button, select { cursor: pointer; }
   background-image: radial-gradient(ellipse at 50% 62%, transparent 25%, #121510bf 95%), repeating-linear-gradient(90deg, #ffffff08 0 1px, transparent 1px 24px), repeating-linear-gradient(#ffffff08 0 1px, transparent 1px 24px);
 }
 .specimen-portrait::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .20; background: repeating-linear-gradient(0deg, #05070438 0 1px, transparent 1px 4px); }
-.foil-portrait::before {
+[data-rarity=Common] { --rarity-ink: #c9cbbb; --rarity-edge: #53584a; --rarity-bg: #252820; }
+[data-rarity=Rare] {
+  --rarity-ink: #bde9f5; --rarity-edge: #527d92; --rarity-bg: #1c3038;
+  --finish: repeating-linear-gradient(128deg, #bce7ff13 0 1px, transparent 1px 5px),
+    linear-gradient(131deg, #16314f5c 12%, #5797ba48 33%, #c2f0f15e 47%, #5b86b640 55%, #1a2a4438 70%);
+  --sheen: linear-gradient(120deg, transparent 36%, #78aed12e 43%, #c9f3ff70 50%, #a4d5fb32 53%, transparent 62%);
+  --sweep-duration: 5.5s;
+}
+[data-rarity=Epic] {
+  --rarity-ink: #f5c2fa; --rarity-edge: #8d5fa4; --rarity-bg: #382439;
+  --finish: repeating-linear-gradient(45deg, #f8caff16 0 1px, transparent 1px 10px),
+    repeating-linear-gradient(-45deg, #81c6fa18 0 1px, transparent 1px 10px),
+    linear-gradient(142deg, #526bbc72 9%, #3b2a7a4d 29%, #aa52bc83 48%, #bd6c9365 60%, #455b9363 78%);
+  --sheen: linear-gradient(135deg, transparent 28%, #4aa9ff38 39%, #b689ff77 46%, #fab9f277 51%, #83e9ee50 57%, transparent 69%);
+  --sweep-duration: 5.9s;
+}
+[data-rarity=Legendary] {
+  --rarity-ink: #ffe4a0; --rarity-edge: #ab8952; --rarity-bg: #42311e;
+  --finish: repeating-conic-gradient(from 25deg at 50% 50%, #fff2bd20 0deg 30deg, transparent 30deg 85deg, #e1aa7a26 85deg 130deg, transparent 130deg 180deg) 50% 50% / 38px 38px,
+    linear-gradient(127deg, #45376450 8%, #a6693b80 26%, #ffe1a17f 47%, #af79586b 57%, #718e804f 77%, #44315e60 90%);
+  --sheen: linear-gradient(124deg, transparent 25%, #ee846b47 35%, #f9bc6470 42%, #fff0c1a8 49%, #ffdc7477 54%, #8cf7d060 60%, #97a0f833 67%, transparent 73%);
+  --sweep-duration: 6.2s;
+}
+.specimen-portrait:has(.specimen-sheen)::before {
   content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  background: linear-gradient(126deg, #9276db38, transparent 24%, #82d6cb48 42%, #efc98b40 51%, #d89cce45 60%, transparent 76%, #a5bedd36);
-  box-shadow: inset 0 0 0 1px #cdd8f280;
+  background: var(--finish);
+  box-shadow: inset 0 0 0 1px var(--rarity-edge);
+}
+.specimen-sheen {
+  position: absolute; z-index: 1; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: var(--sheen); opacity: .32;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .candidate:is(.selected, :hover, :focus-within) .specimen-sheen { animation: specimen-shimmer var(--sweep-duration) ease-in-out infinite; }
+  @keyframes specimen-shimmer {
+    0% { transform: translateX(-82%); opacity: 0; }
+    20% { opacity: .78; }
+    46%, 100% { transform: translateX(82%); opacity: 0; }
+  }
 }
 .candidate .specimen-portrait { min-height: 159px; height: clamp(159px, 13.2vw, 190px); }
-.portrait-caption, .portrait-coordinate { position: absolute; z-index: 1; font: 9px var(--mono); letter-spacing: .07em; }
+.portrait-caption, .portrait-coordinate { position: absolute; z-index: 2; font: 9px var(--mono); letter-spacing: .07em; }
 .portrait-caption { inset: 11px 11px auto; display: flex; justify-content: space-between; align-items: center; }
 .portrait-caption > span:first-child { padding: 3px 5px; background: #10130fa3; }
 .portrait-coordinate { right: 12px; bottom: 8px; opacity: .75; }
@@ -98,12 +133,7 @@ button, select { cursor: pointer; }
 .candidate-info { padding: 13px 15px 14px; }
 .candidate-name { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
 .candidate h3 { font-size: clamp(25px, 3vw, 34px); line-height: 1; color: var(--ink); overflow-wrap: anywhere; }
-.specimen-labels { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
-.rarity-badge, .foil-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid; font: 9px/1.35 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.rarity-badge[data-rarity=Common] { color: #c9cbbb; border-color: #53584a; background: #252820; }
-.rarity-badge[data-rarity=Rare] { color: #ace0ed; border-color: #456b76; background: #1c3038; }
-.rarity-badge[data-rarity=Epic] { color: #f5c2fa; border-color: #81598b; background: #382439; }
-.foil-badge { color: #f1e4ff; border-color: #81799f; background: linear-gradient(110deg, #3c465e, #584062 60%, #4a3c30); }
+.rarity-badge { display: inline-block; margin-bottom: 7px; padding: 2px 6px; border: 1px solid var(--rarity-edge); color: var(--rarity-ink); background: var(--rarity-bg); font: 9px/1.35 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .role { display: inline-flex; align-items: center; gap: 4px; background: var(--tint); padding: 4px 6px; font: 10px/1 var(--mono); white-space: nowrap; }
 .lineage { font-size: 12px; font-style: italic; color: var(--low); margin: 3px 0 14px; }
 .stat-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; margin-bottom: 12px; }
@@ -128,7 +158,7 @@ button, select { cursor: pointer; }
 .footer svg { color: #949f73; flex: none; }
 .route-list { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; align-items: start; }
 .panel { border: 1px solid var(--edge); background: #191b15; min-width: 0; }
-.encounter-panel, .battle-log { padding: 16px; }
+.encounter-panel { padding: 16px; }
 .encounter-panel h3 { font-size: 35px; line-height: 1; margin: 5px 0 7px; }
 .encounter-panel p { color: var(--low); font-size: 13px; }
 .unit-tag { padding: 3px 6px; border: 1px solid var(--edge); color: var(--low); font: 10px var(--mono); }
@@ -142,15 +172,6 @@ button, select { cursor: pointer; }
 .unit-stats { display: flex; gap: 8px; color: var(--tone); font: 11px var(--mono); }
 .unit-stats span { display: flex; align-items: center; gap: 3px; }
 .report-roster { margin-top: 9px; border: 1px solid var(--edge); }
-.battle-log .eyebrow { margin-bottom: 10px; }
-.battle-log .eyebrow span { margin-left: auto; color: var(--low); }
-.battle-log details { border-top: 1px solid var(--edge); }
-.battle-log summary { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; cursor: pointer; list-style: none; font-size: 12px; }
-.battle-log summary::-webkit-details-marker { display: none; }
-.battle-log details[open] summary svg { transform: rotate(180deg); }
-.battle-log ul { padding: 0 0 8px 8px; color: var(--low); font-size: 11px; }
-.battle-log li { border-left: 1px solid var(--edge); padding: 3px 0 3px 7px; }
-.battle-log li.crew-event { border-left-color: var(--acid); color: var(--ink); }
 .operations-board .return-button { color: var(--acid); margin-top: 10px; }
 .save-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; border: 1px solid #9a764c; color: #f2c694; margin-bottom: 12px; font-size: 12px; }
 

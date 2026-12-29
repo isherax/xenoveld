@@ -152,11 +152,24 @@ function Crownloom() {
   </>
 }
 
+function Sunvault() {
+  return <>
+    <path fill="#3c2a23" d="m29 115 34-17 33-14 11-27 21-14 6-16 19 10 16-11 24 15 13 22 17-11 11 4 13-16 10 5-7 18 17 10-9 22-27 10-23-8-16 10-18 25-32 10-8-5 20-12 11-20-26-5-27 24-37 14-7-7 29-19 8-16-20 1-28 15-28 3Z"/>
+    <path fill="#9e593a" d="m65 103 34-16 13-27 28-14 30-15 18 13 15 22-16 23-25 11-27-4-26 20-31 16 17-17 8-17-24 0Zm142-31 19-16 12 4 8-11 3 12 12 13-8 15-23 9-22-9Z"/>
+    <path fill="#c88656" d="m110 67 22-17 20-11 15-4 14 9-19 18-21 7-20 15-20 3Zm40 12 26-21 16-8 9 15-13 18-23 10-22-1Zm62 0 16-18 15 7 11 8-6 10-16 3Z"/>
+    <path fill="#e1ab6b" d="m117 65 34-23 13-3-14 10-15 6-19 19Zm39 17 20-15 18-11-8 14-16 8-14 11Zm55 1 11-14 12-4-7 7-5 11Z"/>
+    <path fill="#ba7249" d="m163 103 17-7 19-11 7 8-23 18-15 21-25 9-3-4 20-11 9-16Z"/>
+    <path fill="#f3c080" d="m233 59 13-15 8-4-4 15-8 8Zm-90-22-8-10 1-11 8 8 4 12Z"/>
+    <path fill="#ffe2a0" d="m237 72 9 1-3 5-7-2Z"/>
+    <path fill="none" stroke="#573527" strokeWidth="2" d="m103 86 13 1 20-13m34 16 13-3 10-11m30 12 12 2 17-7m-75 21 9-3 9-10"/>
+  </>
+}
+
 const illustrations = {
   emberhorn: Emberhorn, riftwing: Riftwing, sporeveil: Sporeveil,
   cinderjaw: Cinderjaw, needlewing: Needlewing, duskcap: Duskcap,
   cairnback: Cairnback, glinttail: Glinttail, silkmender: Silkmender,
-  monolith: Monolith, glasslance: Glasslance, crownloom: Crownloom,
+  monolith: Monolith, glasslance: Glasslance, crownloom: Crownloom, sunvault: Sunvault,
 } satisfies Record<SpeciesId, () => React.JSX.Element>
 
 export function SpecimenArt({ id }: { id: SpeciesId }) {
@@ -182,9 +195,11 @@ export function SpecimenArt({ id }: { id: SpeciesId }) {
   )
 }
 
-export function SpecimenPortrait({ id, foil = false, children }: { id: SpeciesId; foil?: boolean; children?: React.ReactNode }) {
-  return <span className={`specimen-portrait tone-${species[id].tone}${foil ? ' foil-portrait' : ''}`}>
+export function SpecimenPortrait({ id, children }: { id: SpeciesId; children?: React.ReactNode }) {
+  const { rarity, tone } = species[id]
+  return <span className={`specimen-portrait tone-${tone}`} data-rarity={rarity}>
     <SpecimenArt id={id} />
+    {rarity !== 'Common' && <span className="specimen-sheen" aria-hidden="true"/>}
     {children}
   </span>
 }

@@ -2,8 +2,8 @@ import { useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import {
-  ArrowDown, ArrowLeft, ArrowRight, AudioLines, Check, ChevronRight, CircleDot,
-  Crosshair, Flag, FlaskConical, Orbit, Radar, RotateCcw, Shield, Sparkles, Swords, Users, Zap,
+  ArrowLeft, ArrowRight, AudioLines, Check, ChevronRight, CircleDot,
+  Crosshair, Flag, FlaskConical, Orbit, Radar, RotateCcw, Shield, Swords, Users, Zap,
 } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { planet, species, stats } from '../content/vespera'
@@ -59,16 +59,13 @@ function Candidate({ creature, index, checked, onSelect }: {
   const values = attributes(creature)
   return (
     <label className={`candidate tone-${profile.tone}${checked ? ' selected' : ''}`}>
-      <input className="sr-only" type="radio" name="candidate" checked={checked} onChange={onSelect} aria-label={`${profile.name}, ${profile.rarity} ${profile.role}${creature.foil ? ', foil' : ''}`} />
-      <SpecimenPortrait id={creature.species} foil={creature.foil}>
+      <input className="sr-only" type="radio" name="candidate" checked={checked} onChange={onSelect} aria-label={`${profile.name}, ${profile.rarity} ${profile.role}`} />
+      <SpecimenPortrait id={creature.species}>
         <span className="portrait-caption"><span>SPECIMEN / 0{index + 1}</span><span className="selection-mark">{checked && <Check size={13} strokeWidth={2.8} />}</span></span>
         <span className="portrait-coordinate" aria-hidden="true">⌖ &nbsp; VPS–0{index + 1}</span>
       </SpecimenPortrait>
       <div className="candidate-info">
-        <div className="specimen-labels">
-          <span className="rarity-badge" data-rarity={profile.rarity}>{profile.rarity}</span>
-          {creature.foil && <span className="foil-badge"><Sparkles size={11} aria-hidden="true"/> Foil</span>}
-        </div>
+        <span className="rarity-badge" data-rarity={profile.rarity}>{profile.rarity}</span>
         <div className="candidate-name"><h3>{profile.name}</h3><span className="role"><Role size={12} />{profile.role}</span></div>
         <p className="lineage">{profile.lineage}</p>
         <dl className="stat-list">
@@ -102,7 +99,7 @@ function Draft({ offer, picked, onSelect, onRecruit }: {
       {offer.map((creature, index) => <Candidate key={creature.id} creature={creature} index={index} checked={creature.id === recruit.id} onSelect={() => onSelect(creature.id)} />)}
     </fieldset>
     <div className="action-strip">
-      <div className="action-note"><span className="action-icon"><FlaskConical size={18}/></span><div><strong>One pick per draft</strong><p>Every draft includes a Rare or Epic. A foil finish is cosmetic.</p></div></div>
+      <div className="action-note"><span className="action-icon"><FlaskConical size={18}/></span><div><strong>One pick per draft</strong><p>At least one Rare or better. Legendary appears in about 1% of drafts.</p></div></div>
       <Button className="command-button" onClick={() => onRecruit(recruit.id)}>Recruit {species[recruit.species].name}<ArrowRight size={17} /></Button>
     </div>
   </>
@@ -112,8 +109,8 @@ function UnitRow({ creature, tag }: { creature: Creature; tag?: string }) {
   const profile = species[creature.species]
   const power = attributes(creature)
   return <div className={`unit-row tone-${profile.tone}`}>
-    <SpecimenPortrait id={creature.species} foil={creature.foil}/>
-    <div className="unit-name"><strong>{profile.name}</strong><span>{profile.rarity} {profile.role}{creature.foil ? ' · Foil' : ''}</span><span>Lv. {level(creature)} · {creature.xp} XP</span></div>
+    <SpecimenPortrait id={creature.species}/>
+    <div className="unit-name"><strong>{profile.name}</strong><span>{profile.rarity} {profile.role}</span><span>Lv. {level(creature)} · {creature.xp} XP</span></div>
     <div className="unit-stats" aria-label={`${power.Force} force, ${power.Guard} guard, ${power.Tempo} tempo`}><span><Swords size={13}/> {power.Force}</span><span><Shield size={13}/> {power.Guard}</span><span><Zap size={13}/> {power.Tempo}</span></div>
     {tag && <span className="unit-tag">{tag}</span>}
   </div>
@@ -131,26 +128,14 @@ function Report({ campaign, round, onRound, onContinue }: {
 }) {
   if (campaign.flow.phase !== 'report') return null
   const report = campaign.flow.report
-  const { won, rounds, survivors, xp, replay } = report
+  const { won, rounds, survivors, xp } = report
   const last = campaign.encounter === 1
   const outcome = <SectionTitle kicker="03 / FIELD REPORT" title={won ? (last ? 'Gauntlet cleared' : 'Encounter won') : 'Crew repelled'} description={won ? `${planet.encounters[campaign.encounter].name} is secure.` : 'Field experience is banked. Adjust the lineup and try again.'} indicator={won ? 'VICTORY' : 'RETRY AVAILABLE'} />
-  const complete = !replay || round === rounds.length
   return <>
-    {replay ? <>
-      <SectionTitle kicker="03 / BATTLE PLAYBACK" title={planet.encounters[campaign.encounter].name} description="Advance round by round to see hits, healing, and who’s still standing." />
-      <BattlePlayback report={{ ...report, replay }} round={round} onRound={onRound}/>
-    </> : <>
+    <SectionTitle kicker="03 / BATTLE PLAYBACK" title={planet.encounters[campaign.encounter].name} description="Advance round by round to see hits, healing, and who’s still standing." />
+    <BattlePlayback report={report} round={round} onRound={onRound}/>
+    {round === rounds.length && <div className="battle-outcome">
       {outcome}
-      <div className="panel battle-log">
-        <div className="eyebrow"><AudioLines size={15}/> Combat telemetry <span>{rounds.length} ROUNDS</span></div>
-        {rounds.map((events, index) => <details key={index} open={index === 0}>
-          <summary>Round {String(index + 1).padStart(2, '0')} <ArrowDown size={13}/></summary>
-          <ul>{events.map((event, eventIndex) => <li key={eventIndex} className={event.startsWith('Crew') ? 'crew-event' : undefined}>{event}</li>)}</ul>
-        </details>)}
-      </div>
-    </>}
-    {complete && <div className="battle-outcome">
-      {replay && outcome}
       <div className="panel encounter-panel">
         <span className="eyebrow"><Flag size={15}/> Field rewards</span>
         <h3>+{xp} XP</h3>

@@ -1,4 +1,4 @@
-import { createCampaign, decodeCampaign } from '../game/campaign'
+import { campaignVersion, createCampaign, decodeCampaign } from '../game/campaign'
 import type { Campaign } from '../game/campaign'
 
 const key = 'xenoveld:campaign'
@@ -20,7 +20,11 @@ export function loadSave(): Session {
     const raw = localStorage.getItem(key)
     if (raw === null) return startNewGame()
     try {
-      const campaign = decodeCampaign(JSON.parse(raw))
+      const input: unknown = JSON.parse(raw)
+      if (typeof input === 'object' && input !== null && 'version' in input &&
+          typeof input.version === 'number' && Number.isInteger(input.version) &&
+          input.version >= 1 && input.version < campaignVersion) return startNewGame()
+      const campaign = decodeCampaign(input)
       if (campaign) return { campaign, save: 'ready' }
     } catch {
       // An unreadable snapshot is left untouched until the player replaces it.

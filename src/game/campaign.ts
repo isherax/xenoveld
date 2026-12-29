@@ -2,12 +2,13 @@ import { z } from 'zod'
 import { planet, recruits, roles, species, stats } from '../content/vespera'
 import type { Rarity, SpeciesId, Stat } from '../content/vespera'
 
-const creatureSchema = z.object({
+export const campaignVersion = 2
+
+const creatureSchema = z.strictObject({
   id: z.string().min(1),
   species: z.custom<SpeciesId>((id) => typeof id === 'string' && Object.hasOwn(species, id)),
   xp: z.number().int().nonnegative(),
   variation: z.int().min(-1).max(1),
-  foil: z.boolean().default(false),
 })
 
 export const openingOrders = {
@@ -19,28 +20,26 @@ export const openingOrders = {
 type OpeningOrder = keyof typeof openingOrders
 const orderSchema = z.enum(['balanced', 'press', 'brace'] as const satisfies readonly OpeningOrder[])
 const health = z.int().nonnegative()
-const replaySchema = z.object({
+const replaySchema = z.strictObject({
   order: orderSchema,
   combatants: z.tuple([creatureSchema, creatureSchema, creatureSchema, creatureSchema]),
   healthByRound: z.array(z.tuple([health, health, health, health])),
 })
 
-const reportSchema = z.object({
+const reportSchema = z.strictObject({
   won: z.boolean(),
   xp: z.number().int().nonnegative(),
   rounds: z.array(z.array(z.string()).min(1)).min(1).max(12),
   survivors: z.int().min(0).max(2),
-  // Original text-only reports have no reliable historical HP to reconstruct.
-  replay: replaySchema.optional(),
+  replay: replaySchema,
 }).refine(({ rounds, replay }) => {
-  if (!replay) return true
   const maximums = replay.combatants.map(maxHealth)
   return replay.healthByRound.length === rounds.length &&
     replay.healthByRound.every((frame) => frame.every((hp, index) => hp <= maximums[index]))
 })
 
-const campaignSchema = z.object({
-  version: z.literal(1),
+const campaignSchema = z.strictObject({
+  version: z.literal(campaignVersion),
   seed: z.int().min(0).max(0xffffffff),
   cycle: z.int().min(1),
   encounter: z.union([z.literal(0), z.literal(1)]),
@@ -48,9 +47,9 @@ const campaignSchema = z.object({
   roster: z.array(creatureSchema).min(2),
   lineup: z.tuple([z.string(), z.string()]),
   flow: z.discriminatedUnion('phase', [
-    z.object({ phase: z.literal('draft'), offer: z.tuple([creatureSchema, creatureSchema, creatureSchema]) }),
-    z.object({ phase: z.literal('lineup') }),
-    z.object({ phase: z.literal('report'), report: reportSchema }),
+    z.strictObject({ phase: z.literal('draft'), offer: z.tuple([creatureSchema, creatureSchema, creatureSchema]) }),
+    z.strictObject({ phase: z.literal('lineup') }),
+    z.strictObject({ phase: z.literal('report'), report: reportSchema }),
   ]),
 }).refine(({ roster, lineup, flow }) => {
   const ids = new Set(roster.map(({ id }) => id))
@@ -102,25 +101,30 @@ export function maxHealth(creature: Creature) {
 }
 
 const recruitIds = Object.keys(recruits) as (keyof typeof recruits)[]
+const legendaryIds = recruitIds.filter((id) => recruits[id].rarity === 'Legendary')
 
 function makeOffer(seed: number, cycle: number): [Creature, Creature, Creature] {
   // Mix the campaign and cycle so neighboring seeds don't produce correlated opening rolls.
   const key = seed ^ Math.imul(cycle, 0x9e3779b9)
   const mixed = Math.imul(key ^ (key >>> 16), 0x45d9f3b)
   const roll = random(Math.imul(mixed ^ (mixed >>> 16), 0x45d9f3b))
+  const pick = (ids: typeof recruitIds) => ids[Math.floor(roll() * ids.length)]
+  // Roll once per draft, then seat the Legendary in its usual role.
+  const legendary = roll() < 0.01 ? pick(legendaryIds) : undefined
   const featuredSlot = Math.floor(roll() * roles.length)
   const makeCandidate = (index: number): Creature => {
+    const role = roles[index]
     const featured = index === featuredSlot
     const chance = roll()
-    // At least one Rare or Epic; other roles still get an independent rarity roll.
+    // At least one Rare or better; other slots still get their own rarity roll.
     const rarity: Rarity = chance < (featured ? 0.20 : 0.04) ? 'Epic'
-      : chance < (featured ? 1 : 0.28) ? 'Rare' : 'Common'
-    const pool = recruitIds.filter((id) => recruits[id].role === roles[index] && recruits[id].rarity === rarity)
-    const species = pool[Math.floor(roll() * pool.length)]
+      : featured || chance < 0.28 ? 'Rare' : 'Common'
+    const species = legendary && recruits[legendary].role === role
+      ? legendary
+      : pick(recruitIds.filter((id) => recruits[id].role === role && recruits[id].rarity === rarity))
     return {
       id: `${species}-${cycle}`, species, xp: 0,
       variation: cycle === 1 ? 0 : Math.floor(roll() * 3) - 1,
-      foil: roll() < 0.08,
     }
   }
   return [makeCandidate(0), makeCandidate(1), makeCandidate(2)]
@@ -128,10 +132,10 @@ function makeOffer(seed: number, cycle: number): [Creature, Creature, Creature] 
 
 export function createCampaign(seed: number): Campaign {
   return {
-    version: 1, seed: seed >>> 0, cycle: 1, encounter: 0, attempt: 0,
+    version: campaignVersion, seed: seed >>> 0, cycle: 1, encounter: 0, attempt: 0,
     roster: [
-      { id: 'cinderjaw-starter', species: 'cinderjaw', xp: 0, variation: 0, foil: false },
-      { id: 'needlewing-starter', species: 'needlewing', xp: 0, variation: 0, foil: false },
+      { id: 'cinderjaw-starter', species: 'cinderjaw', xp: 0, variation: 0 },
+      { id: 'needlewing-starter', species: 'needlewing', xp: 0, variation: 0 },
     ],
     lineup: ['cinderjaw-starter', 'needlewing-starter'],
     flow: { phase: 'draft', offer: makeOffer(seed, 1) },
@@ -142,7 +146,7 @@ export function deploymentFor(campaign: Campaign): [Creature, Creature, Creature
   const getCrew = (id: string) => campaign.roster.find((creature) => creature.id === id)!
   const opponents = planet.encounters[campaign.encounter].opponents
   const getOpponent = (slot: 0 | 1): Creature => ({
-    id: `opp-${slot}`, species: opponents[slot], xp: Math.min(7, campaign.cycle - 1) * 40, variation: 0, foil: false,
+    id: `opp-${slot}`, species: opponents[slot], xp: Math.min(7, campaign.cycle - 1) * 40, variation: 0,
   })
   return [getCrew(campaign.lineup[0]), getCrew(campaign.lineup[1]), getOpponent(0), getOpponent(1)]
 }
@@ -163,7 +167,7 @@ export function resolveBattle(campaign: Campaign, order: OpeningOrder = 'balance
   const crew = makeTeam(combatants.slice(0, 2), 'Crew')
   const wild = makeTeam(combatants.slice(2), 'Wild')
   const rounds: string[][] = []
-  const healthByRound: NonNullable<BattleReport['replay']>['healthByRound'] = []
+  const healthByRound: BattleReport['replay']['healthByRound'] = []
   for (let round = 0; round < 12 && crew.some(({ hp }) => hp > 0) && wild.some(({ hp }) => hp > 0); round += 1) {
     const events: string[] = []
     const opening = round < 2 ? openingOrders[order].damage : 0

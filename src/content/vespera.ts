@@ -3,7 +3,7 @@ export type Stat = (typeof stats)[number]
 
 export const roles = ['Bulwark', 'Striker', 'Support'] as const
 export type Role = (typeof roles)[number]
-export type Rarity = 'Common' | 'Rare' | 'Epic'
+export type Rarity = 'Common' | 'Rare' | 'Epic' | 'Legendary'
 
 const defineSpecies = <const T extends Record<string, {
   name: string
@@ -61,6 +61,11 @@ export const recruits = defineSpecies({
     name: 'Crownloom', lineage: 'Coronamyces regalis', role: 'Support', rarity: 'Epic', tone: 'violet',
     trait: 'Mending spores', description: 'Tough enough to survive on the front line and a potent healer, but a poor attacker.',
     stats: { Force: 4, Guard: 8, Tempo: 4, Growth: 9 },
+  },
+  sunvault: {
+    name: 'Sunvault', lineage: 'Auriceras solaris', role: 'Bulwark', rarity: 'Legendary', tone: 'amber',
+    trait: 'Basalt hide', description: 'A plated runner that moves as quickly as Glinttail. Monolith still has the tougher shell.',
+    stats: { Force: 6, Guard: 9, Tempo: 7, Growth: 5 },
   },
 })
 

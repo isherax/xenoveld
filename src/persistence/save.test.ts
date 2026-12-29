@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Mock } from 'vitest'
-import { advance } from '../game/campaign'
+import { advance, campaignVersion } from '../game/campaign'
 import { loadSave, startNewGame, writeSave } from './save'
 
 const key = 'xenoveld:campaign'
@@ -46,6 +46,24 @@ describe('local campaign save', () => {
     expect(storage.getItem(key)).toBe('{unreadable')
     const fresh = startNewGame()
     expect(loadSave()).toEqual(fresh)
+  })
+
+  it('starts and saves a fresh draft when an older save version is found', () => {
+    storage.setItem(key, JSON.stringify({ version: campaignVersion - 1, cycle: 7 }))
+    const opening = loadSave()
+    expect(opening).toMatchObject({
+      save: 'ready',
+      campaign: { version: campaignVersion, cycle: 1, flow: { phase: 'draft' } },
+    })
+    expect(opening.campaign.roster).toHaveLength(2)
+    expect(loadSave()).toEqual(opening)
+  })
+
+  it('does not overwrite a newer save version', () => {
+    const future = JSON.stringify({ version: campaignVersion + 1 })
+    storage.setItem(key, future)
+    expect(loadSave()).toMatchObject({ save: 'invalid', campaign: { flow: { phase: 'draft' } } })
+    expect(storage.getItem(key)).toBe(future)
   })
 
   it('still offers a draft when the first save cannot be written', () => {

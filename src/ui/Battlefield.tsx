@@ -11,7 +11,7 @@ import './battlefield.css'
 type Order = keyof typeof openingOrders
 type Deployment = ReturnType<typeof deploymentFor>
 type Slot = 0 | 1
-type HealthFrame = NonNullable<BattleReport['replay']>['healthByRound'][number]
+type HealthFrame = BattleReport['replay']['healthByRound'][number]
 const positions = ['Front line', 'Rear line'] as const
 const statIcons = { Force: Swords, Guard: Shield, Tempo: Zap }
 
@@ -25,15 +25,15 @@ function CombatantCard({ creature, slot, side, hp, previousHp, active, onPress }
   const maximum = maxHealth(creature)
   const delta = hp !== undefined && previousHp !== undefined ? hp - previousHp : 0
   const teamLabel = side === 'crew' ? 'Crew' : 'Wild'
-  const label = `${positions[slot]}: ${profile.name}, ${profile.role}${creature.foil ? ', foil' : ''}`
+  const label = `${positions[slot]}: ${profile.name}, ${profile.rarity} ${profile.role}`
   const classes = `combatant-card tone-${profile.tone}${active ? ' active-slot' : ''}${hp === 0 ? ' downed' : ''}`
   return <div className={classes}>
-    <SpecimenPortrait id={creature.species} foil={creature.foil}>
+    <SpecimenPortrait id={creature.species}>
       <span className="formation-tag"><span>{teamLabel} / {slot === 0 ? 'Front' : 'Rear'}</span>{active && <Check size={12}/>}</span>
     </SpecimenPortrait>
     <div className="combatant-details">
       <div className="combatant-name"><strong>{profile.name}</strong><span>Lv. {level(creature)}</span></div>
-      <div className="combatant-role"><span><Role size={13}/>{profile.role}{creature.foil ? ' · Foil' : ''}</span><span>{profile.trait}</span></div>
+      <div className="combatant-role"><span><Role size={13}/>{profile.rarity} {profile.role}</span><span>{profile.trait}</span></div>
       {hp === undefined
         ? <dl className="combatant-stats">{Object.entries(statIcons).map(([key, Icon]) => {
           const stat = key as keyof typeof statIcons
@@ -99,10 +99,10 @@ export function DeploymentBoard({ campaign, onAction }: { campaign: Campaign; on
         const position = campaign.lineup.indexOf(creature.id)
         const status = position === 0 ? 'Front' : position === 1 ? 'Rear' : 'Reserve'
         return <Button key={creature.id} variant="ghost" className={`crew-choice tone-${profile.tone}`}
-          aria-label={`Choose ${profile.name} #${index + 1}${creature.foil ? ', foil' : ''}, level ${level(creature)}, ${status}`}
+          aria-label={`Choose ${profile.name} #${index + 1}, ${profile.rarity}, level ${level(creature)}, ${status}`}
           aria-pressed={position === slot} onClick={() => deploy(creature.id)}>
-          <SpecimenPortrait id={creature.species} foil={creature.foil}/>
-          <span className="crew-choice-label"><strong>{profile.name}{creature.foil ? ' · Foil' : ''}</strong><span>{status} · Lv. {level(creature)}</span></span>
+          <SpecimenPortrait id={creature.species}/>
+          <span className="crew-choice-label"><strong>{profile.name}</strong><span>{status} · Lv. {level(creature)}</span></span>
         </Button>
       })}</div>
     </section>
@@ -124,7 +124,7 @@ export function DeploymentBoard({ campaign, onAction }: { campaign: Campaign; on
 }
 
 export function BattlePlayback({ report, round, onRound }: {
-  report: BattleReport & { replay: NonNullable<BattleReport['replay']> };
+  report: BattleReport;
   round: number; onRound: (round: number) => void
 }) {
   const { replay, rounds } = report
